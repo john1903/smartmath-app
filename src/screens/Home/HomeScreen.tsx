@@ -360,7 +360,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               </Text>
 
               <AnimatedDatePicker
-                label="From Date"
+                label={`${t("selectDateFrom")}`}
                 selectedDate={fromDate}
                 onSelect={(date) => {
                   setFromDate(date);
@@ -370,7 +370,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
               />
 
               <AnimatedDatePicker
-                label="To Date"
+                label={`${t("selectDateTo")}`}
                 selectedDate={toDate}
                 onSelect={(date) => {
                   setToDate(date);

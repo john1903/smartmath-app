@@ -19,7 +19,6 @@ const StatCard: React.FC<StatCardProps> = ({ value, onCalendarPress }) => {
     <View style={styles.card}>
       <View style={styles.rowBetween}>
         <View>
-          <Text style={styles.title}>{t("tasks.title")}</Text>
           <Text style={styles.title}>{t("completed")}</Text>
         </View>
 

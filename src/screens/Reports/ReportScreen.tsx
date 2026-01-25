@@ -220,7 +220,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeContent} edges={["top", "left", "right"]}>
       <View style={styles.header}>
-        <CustomHeader title={t("report")} onPress={() => navigation.goBack()} />
+        <CustomHeader title={t("report.title")} onPress={() => navigation.goBack()} />
       </View>
 
       <View style={styles.whiteSheet}>
@@ -242,7 +242,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
         {appToken > 0 ? (
           <View style={styles.whiteSheetFooter}>
             <CustomButton
-              title={t("50TokenToGenerateReport")}
+              title={t("generateReport")}
               buttonStyle={styles.generateReportBtn}
               textStyle={styles.generateReportBtnTitle}
               onPress={handleGenerateReport}
@@ -255,7 +255,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
         ) : (
           <View style={styles.whiteSheetFooter}>
             <CustomButton
-              title={t("50TokenToGenerateReport")}
+              title={t("generateReport")}
               buttonStyle={[
                 styles.generateReportBtn,
                 { backgroundColor: COLORS.D9Gray, borderWidth: 0 },
@@ -299,7 +299,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
               status={item.status}
               title={
                 item.status === "SUCCESS"
-                  ? `${t("report")} ${item.id}`
+                  ? `${t("report.item", { count: item.id })}`
                   : item.status === "PENDING"
                   ? `${t("pending")}`
                   : item.status === "FAILED"

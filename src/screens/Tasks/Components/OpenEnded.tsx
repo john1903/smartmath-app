@@ -553,7 +553,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                 {appToken > 0 ? (
                   <View style={styles.whiteSheetFooter}>
                     <CustomButton
-                      title={t("50TokenToSubmit")}
+                      title={t("submitOpenEndedAnswer")}
                       buttonStyle={[
                         styles.generateReportBtn,
                         files.length === 0 && {
@@ -579,7 +579,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                 ) : (
                   <View style={styles.whiteSheetFooter}>
                     <CustomButton
-                      title={t("50TokenToSubmit")}
+                      title={t("submitOpenEndedAnswer")}
                       buttonStyle={[
                         styles.generateReportBtn,
                         { backgroundColor: COLORS.D9Gray, borderWidth: 0 },

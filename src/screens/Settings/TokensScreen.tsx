@@ -116,7 +116,7 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
   return (
     <SafeAreaView style={styles.safeContent} edges={["top", "left", "right"]}>
       <View style={styles.header}>
-        <CustomHeader title={t("token")} onPress={() => navigation.goBack()} />
+        <CustomHeader title={t("tokens")} onPress={() => navigation.goBack()} />
       </View>
 
       <ScrollView
@@ -134,7 +134,7 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
         <View style={styles.tokenContainer}>
           <View style={styles.tokenHeader}>
             <TokenIcon width={22} height={22} />
-            <Text style={styles.title}>{t("token")}</Text>
+            <Text style={styles.title}>{t("tokens")}</Text>
           </View>
 
           {isLoading ? (
