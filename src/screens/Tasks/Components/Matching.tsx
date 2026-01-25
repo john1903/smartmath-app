@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   gap: { marginVertical: 20 },
   buttons: { flexDirection: "row", gap: 20, justifyContent: "center" },
   btnStyle: {
-    width: "45%",
+    width: "48%",
     paddingVertical: 14,
     borderRadius: 100,
     marginTop: 20,

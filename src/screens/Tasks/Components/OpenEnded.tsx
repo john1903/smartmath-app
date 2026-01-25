@@ -531,7 +531,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                     </View>
                     <View style={{ flex: 1, marginLeft: 8 }}>
                       <Text style={styles.fileName}>
-                        {t("solutionOfQuestion")}
+                        {item.name.length > 20 ? item.name.substring(0, 20) + "..." : item.name}
                       </Text>
                       <Text style={styles.fileInfo}>
                         {item.type?.split("/")[1]?.toUpperCase()} •{" "}
@@ -829,6 +829,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.UrbanistSemiBold,
     color: COLORS.primary,
     marginTop: 14,
+    textAlign: "center",
   },
   supported: {
     fontSize: FONTSIZE.size14,
@@ -838,7 +839,7 @@ const styles = StyleSheet.create({
   },
 
   btnStyle: {
-    width: "45%",
+    width: "48%",
     paddingVertical: 14,
     borderRadius: 100,
     marginTop: 20,
