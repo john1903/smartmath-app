@@ -504,7 +504,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
 
                 <CustomButton
                   title={t("selectFile")}
-                  buttonStyle={[styles.btnStyle, styles.submitBtn]}
+                  buttonStyle={[styles.btnStyle, styles.submitBtn, { width: "50%" }]}
                   textStyle={[
                     styles.submitText,
                     { includeFontPadding: false, marginRight: 4 },
@@ -531,7 +531,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                     </View>
                     <View style={{ flex: 1, marginLeft: 8 }}>
                       <Text style={styles.fileName}>
-                        {item.name.length > 20 ? item.name.substring(0, 20) + "..." : item.name}
+                        {item.name ? (item.name.length > 20 ? item.name.substring(0, 20) + "..." : item.name) : t("solutionOfQuestion", { number: index + 1 })}
                       </Text>
                       <Text style={styles.fileInfo}>
                         {item.type?.split("/")[1]?.toUpperCase()} •{" "}
@@ -694,13 +694,13 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                     )}
 
                     <CustomButton
-                      title={submitted ? t("next") : t("submit")}
+                      title={t("next")}
                       buttonStyle={[styles.btnStyle, styles.submitBtn]}
                       textStyle={[
                         styles.submitText,
                         { includeFontPadding: false },
                       ]}
-                      disabled={!submitted}
+                      disabled={!answer}
                       onPress={onPress}
                     />
                   </View>
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
   },
 
   btnStyle: {
-    width: "48%",
+    width: "47%",
     paddingVertical: 14,
     borderRadius: 100,
     marginTop: 20,

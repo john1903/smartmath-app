@@ -159,7 +159,7 @@
   "sypportedFormate": "Obsługiwane formaty: JPEG, PNG i PDF",
   "maxSize": "(maks. 10 MB)",
   "selectFile": "Wybierz plik",
-  "solutionOfQuestion": "Rozwiązanie",
+  "solutionOfQuestion": "Zdjęcie z Aparatu Nr {{number}}",
   "submitOpenEndedAnswer": "Zweryfikuj rozwiązanie",
   "tokenAvailable": "Dostępne tokeny",
   "goToHome": "Przejdź do strony głównej",

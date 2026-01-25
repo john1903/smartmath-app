@@ -158,7 +158,7 @@
   "sypportedFormate": "Supported Format: Jpeg, PNG & PDF",
   "maxSize": "(10mb max)",
   "selectFile": "Select File",
-  "solutionOfQuestion": "Solution Of Question",
+  "solutionOfQuestion": "Photo From Camera No. {{number}}",
   "submitOpenEndedAnswer":"Submit answer",
   "tokenAvailable": "Token available",
   "goToHome": "Go to Home",

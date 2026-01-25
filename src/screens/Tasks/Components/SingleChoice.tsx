@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   btnStyle: {
-    width: "48%",
+    width: "47%",
     paddingVertical: 14,
     borderRadius: 100,
     marginTop: 20,
