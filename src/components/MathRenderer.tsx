@@ -180,6 +180,14 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   display: inline-block !important;
                   max-width: 100%;
                 }
+                /* Make display math (equations in $$...$$) horizontally scrollable */
+                mjx-container[display="true"] {
+                  display: block !important;
+                  overflow-x: auto !important;
+                  overflow-y: hidden !important;
+                  max-width: 100%;
+                  -webkit-overflow-scrolling: touch;
+                }
                 mjx-mi {
                   padding: 0 1px;
                 }
