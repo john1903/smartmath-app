@@ -186,7 +186,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   overflow-x: auto !important;
                   overflow-y: hidden !important;
                   max-width: 100%;
-                  -webkit-overflow-scrolling: touch;
+                  -webkit-overflow-scrolling: touch; /* Enables smooth momentum scrolling on iOS */
                 }
                 mjx-mi {
                   padding: 0 1px;
