@@ -127,6 +127,9 @@ interface MathRendererProps {
   fontSize?: number;
 }
 
+// Timeout to ensure WebView and MathJax fully initialize before hiding loader
+const WEBVIEW_INITIALIZATION_TIMEOUT = 1500;
+
 const MathRenderer: React.FC<MathRendererProps> = ({
   formula,
   style,
@@ -146,11 +149,10 @@ const MathRenderer: React.FC<MathRendererProps> = ({
 
   const handleLoadEnd = () => {
     if (isFirstLoad.current) {
-      // Increased timeout to allow full WebView initialization and MathJax rendering
       setTimeout(() => {
         dispatch(setLoading(false));
         isFirstLoad.current = false;
-      }, 1500);
+      }, WEBVIEW_INITIALIZATION_TIMEOUT);
     }
   };
 
@@ -173,6 +175,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   letter-spacing: 0.5px;
                   line-height: 1.4;
                 }
+                /* Override MathJax default inline styles to prevent stretching */
                 mjx-container {
                   display: inline-block !important;
                   max-width: 100%;
