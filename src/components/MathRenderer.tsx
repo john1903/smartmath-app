@@ -5,7 +5,6 @@ import {
   ViewStyle,
   StyleProp,
   TextStyle,
-  ScrollView,
 } from "react-native";
 import MathJax from "react-native-mathjax";
 import { normalizeLatex } from "../utils/helpers";
@@ -22,10 +21,6 @@ interface MathRendererProps {
 
 // Timeout to ensure WebView and MathJax fully initialize before hiding loader
 const WEBVIEW_INITIALIZATION_TIMEOUT = 1500;
-
-// Regex pattern to detect display math ($$...$$ or \[...\])
-// Matches paired delimiters that are not escaped with backslash
-const DISPLAY_MATH_PATTERN = /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\\\[[\s\S]*?\\\]/;
 
 const MathRenderer: React.FC<MathRendererProps> = ({
   formula,
@@ -53,10 +48,6 @@ const MathRenderer: React.FC<MathRendererProps> = ({
     }
   };
 
-  // Check if formula contains display math with improved detection
-  const hasDisplayMath = formula && DISPLAY_MATH_PATTERN.test(formula);
-
-  // Common MathJax configuration
   const mathJaxOptions = {
     messageStyle: "none",
     extensions: ["tex2jax.js"],
@@ -80,72 +71,76 @@ const MathRenderer: React.FC<MathRendererProps> = ({
     },
   };
 
-  const generateHTML = (includeOverflow: boolean = false) => `
-    <html>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
-        <style>
-          html, body {
-            margin: 0;
-            padding: 0;
-            ${includeOverflow ? 'overflow: visible; width: auto;' : ''}
-          }
-          body, span {
-            font-family: 'Urbanist', sans-serif;
-            font-weight: 500;
-            font-size: ${fontSize}px;
-            color: ${color};
-            letter-spacing: 0.5px;
-            line-height: 1.4;
-            ${!includeOverflow ? 'padding: 0; margin: 0;' : ''}
-          }
-          mjx-container {
-            display: inline-block !important;
-            ${!includeOverflow ? 'max-width: 100%;' : ''}
-          }
-          mjx-mi {
-            padding: 0 1px;
-          }
-          mjx-mo {
-            padding: 0 1px;
-          }
-          mjx-sub {
-            margin-left: 1px;
-          }
-        </style>
-      </head>
-      <body>
-        <span>${normalizeLatex(formula)}</span>
-      </body>
-    </html>
-  `;
-
   return (
     <View style={[styles.container, style]}>
-      {hasDisplayMath ? (
-        <ScrollView 
-          horizontal 
-          showsHorizontalScrollIndicator={false}
-          nestedScrollEnabled={true}
-        >
-          <MathJax
-            html={generateHTML(true)}
-            mathJaxOptions={mathJaxOptions}
-            style={{ backgroundColor: "transparent" }}
-            onLoadStart={handleLoadStart}
-            onLoadEnd={handleLoadEnd}
-          />
-        </ScrollView>
-      ) : (
-        <MathJax
-          html={generateHTML(false)}
-          mathJaxOptions={mathJaxOptions}
-          style={{ backgroundColor: "transparent" }}
-          onLoadStart={handleLoadStart}
-          onLoadEnd={handleLoadEnd}
-        />
-      )}
+      <MathJax
+        html={`
+          <html>
+            <head>
+              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+              <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
+              <style>
+                body {
+                  font-family: 'Urbanist', sans-serif;
+                  font-weight: 500;
+                  font-size: ${fontSize}px;
+                  color: ${color};
+                  padding: 0;
+                  margin: 0;
+                  letter-spacing: 0.5px;
+                  line-height: 1.4;
+                  overflow-x: auto;
+                  overflow-y: hidden;
+                  -webkit-overflow-scrolling: touch;
+                }
+                mjx-container {
+                  display: inline-block !important;
+                }
+                mjx-container[display="true"] {
+                  display: block !important;
+                  overflow-x: visible !important;
+                  white-space: nowrap;
+                }
+                mjx-mi {
+                  padding: 0 1px;
+                }
+                mjx-mo {
+                  padding: 0 1px;
+                }
+                mjx-sub {
+                  margin-left: 1px;
+                }
+              </style>
+              <script type="text/javascript">
+                // Enable touch scrolling for display math
+                window.addEventListener('DOMContentLoaded', function() {
+                  var body = document.body;
+                  var startX = 0;
+                  var scrollLeft = 0;
+                  
+                  body.addEventListener('touchstart', function(e) {
+                    startX = e.touches[0].pageX;
+                    scrollLeft = body.scrollLeft;
+                  }, { passive: true });
+                  
+                  body.addEventListener('touchmove', function(e) {
+                    var touch = e.touches[0];
+                    var walk = (touch.pageX - startX);
+                    body.scrollLeft = scrollLeft - walk;
+                  }, { passive: true });
+                });
+              </script>
+            </head>
+            <body>
+              <span>${normalizeLatex(formula)}</span>
+            </body>
+          </html>
+        `}
+        mathJaxOptions={mathJaxOptions}
+        style={{ backgroundColor: "transparent" }}
+        onLoadStart={handleLoadStart}
+        onLoadEnd={handleLoadEnd}
+      />
     </View>
   );
 };
