@@ -163,7 +163,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
               <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
               <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
               <style>
-                body, span, mjx-container {
+                body, span {
                   font-family: 'Urbanist', sans-serif;
                   font-weight: 500;
                   font-size: ${fontSize}px;
@@ -172,8 +172,6 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   margin: 0;
                   letter-spacing: 0.5px;
                   line-height: 1.4;
-                  display: inline-block;
-                  max-width: 100%;
                 }
                 mjx-container {
                   display: inline-block !important;
