@@ -157,8 +157,73 @@ const MathRenderer: React.FC<MathRendererProps> = ({
     }
   };
 
-  // Check if formula contains display math ($$...$$)
-  const hasDisplayMath = formula && (formula.includes('$$') || formula.includes('\\['));
+  // Check if formula contains display math ($$...$$) with improved detection
+  const hasDisplayMath = formula && /(?<!\\)\$\$[\s\S]*?\$\$|(?<!\\)\\\[[\s\S]*?\\\]/.test(formula);
+
+  // Common MathJax configuration
+  const mathJaxOptions = {
+    messageStyle: "none",
+    extensions: ["tex2jax.js"],
+    jax: ["input/TeX", "output/SVG"],
+    tex2jax: {
+      inlineMath: [
+        ["$", "$"],
+        ["\\(", "\\)"],
+      ],
+      displayMath: [
+        ["$$", "$$"],
+        ["\\[", "\\]"],
+      ],
+      processEscapes: true,
+    },
+    SVG: {
+      scale: 100,
+      font: "TeX",
+      matchFontHeight: true,
+      mtextFontInherit: true,
+    },
+  };
+
+  const generateHTML = (includeOverflow: boolean = false) => `
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+        <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
+        <style>
+          html, body {
+            margin: 0;
+            padding: 0;
+            ${includeOverflow ? 'overflow: visible; width: auto;' : ''}
+          }
+          body, span {
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 500;
+            font-size: ${fontSize}px;
+            color: ${color};
+            letter-spacing: 0.5px;
+            line-height: 1.4;
+            ${!includeOverflow ? 'padding: 0; margin: 0;' : ''}
+          }
+          mjx-container {
+            display: inline-block !important;
+            ${!includeOverflow ? 'max-width: 100%;' : ''}
+          }
+          mjx-mi {
+            padding: 0 1px;
+          }
+          mjx-mo {
+            padding: 0 1px;
+          }
+          mjx-sub {
+            margin-left: 1px;
+          }
+        </style>
+      </head>
+      <body>
+        <span>${normalizeLatex(formula)}</span>
+      </body>
+    </html>
+  `;
 
   return (
     <View style={[styles.container, style]}>
@@ -170,67 +235,8 @@ const MathRenderer: React.FC<MathRendererProps> = ({
           contentContainerStyle={styles.scrollContent}
         >
           <MathJax
-            html={`
-              <html>
-                <head>
-                  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-                  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
-                  <style>
-                    html, body {
-                      margin: 0;
-                      padding: 0;
-                      overflow: visible;
-                      width: auto;
-                    }
-                    body, span {
-                      font-family: 'Urbanist', sans-serif;
-                      font-weight: 500;
-                      font-size: ${fontSize}px;
-                      color: ${color};
-                      letter-spacing: 0.5px;
-                      line-height: 1.4;
-                    }
-                    mjx-container {
-                      display: inline-block !important;
-                    }
-                    mjx-mi {
-                      padding: 0 1px;
-                    }
-                    mjx-mo {
-                      padding: 0 1px;
-                    }
-                    mjx-sub {
-                      margin-left: 1px;
-                    }
-                  </style>
-                </head>
-                <body>
-                  <span>${normalizeLatex(formula)}</span>
-                </body>
-              </html>
-            `}
-            mathJaxOptions={{
-              messageStyle: "none",
-              extensions: ["tex2jax.js"],
-              jax: ["input/TeX", "output/SVG"],
-              tex2jax: {
-                inlineMath: [
-                  ["$", "$"],
-                  ["\\(", "\\)"],
-                ],
-                displayMath: [
-                  ["$$", "$$"],
-                  ["\\[", "\\]"],
-                ],
-                processEscapes: true,
-              },
-              SVG: {
-                scale: 100,
-                font: "TeX",
-                matchFontHeight: true,
-                mtextFontInherit: true,
-              },
-            }}
+            html={generateHTML(true)}
+            mathJaxOptions={mathJaxOptions}
             style={{ backgroundColor: "transparent" }}
             onLoadStart={handleLoadStart}
             onLoadEnd={handleLoadEnd}
@@ -238,64 +244,8 @@ const MathRenderer: React.FC<MathRendererProps> = ({
         </ScrollView>
       ) : (
         <MathJax
-          html={`
-            <html>
-              <head>
-                <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-                <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
-                <style>
-                  body, span {
-                    font-family: 'Urbanist', sans-serif;
-                    font-weight: 500;
-                    font-size: ${fontSize}px;
-                    color: ${color};
-                    padding: 0;
-                    margin: 0;
-                    letter-spacing: 0.5px;
-                    line-height: 1.4;
-                  }
-                  mjx-container {
-                    display: inline-block !important;
-                    max-width: 100%;
-                  }
-                  mjx-mi {
-                    padding: 0 1px;
-                  }
-                  mjx-mo {
-                    padding: 0 1px;
-                  }
-                  mjx-sub {
-                    margin-left: 1px;
-                  }
-                </style>
-              </head>
-              <body>
-                <span>${normalizeLatex(formula)}</span>
-              </body>
-            </html>
-          `}
-          mathJaxOptions={{
-            messageStyle: "none",
-            extensions: ["tex2jax.js"],
-            jax: ["input/TeX", "output/SVG"],
-            tex2jax: {
-              inlineMath: [
-                ["$", "$"],
-                ["\\(", "\\)"],
-              ],
-              displayMath: [
-                ["$$", "$$"],
-                ["\\[", "\\]"],
-              ],
-              processEscapes: true,
-            },
-            SVG: {
-              scale: 100,
-              font: "TeX",
-              matchFontHeight: true,
-              mtextFontInherit: true,
-            },
-          }}
+          html={generateHTML(false)}
+          mathJaxOptions={mathJaxOptions}
           style={{ backgroundColor: "transparent" }}
           onLoadStart={handleLoadStart}
           onLoadEnd={handleLoadEnd}
