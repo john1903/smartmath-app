@@ -106,7 +106,7 @@
 
 // export default MathRenderer;
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -137,7 +137,6 @@ const MathRenderer: React.FC<MathRendererProps> = ({
   const dispatch = useDispatch();
 
   const isFirstLoad = useRef(true);
-  const [containerWidth, setContainerWidth] = useState<number>(0);
 
   const handleLoadStart = () => {
     if (isFirstLoad.current) {
@@ -156,13 +155,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
   };
 
   return (
-    <View 
-      style={[styles.container, style]}
-      onLayout={(event) => {
-        const { width } = event.nativeEvent.layout;
-        setContainerWidth(width);
-      }}
-    >
+    <View style={[styles.container, style]}>
       <MathJax
         html={`
           <html>
