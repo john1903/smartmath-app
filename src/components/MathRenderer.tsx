@@ -106,7 +106,7 @@
 
 // export default MathRenderer;
 
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import {
   View,
   StyleSheet,
@@ -137,6 +137,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
   const dispatch = useDispatch();
 
   const isFirstLoad = useRef(true);
+  const [containerWidth, setContainerWidth] = useState<number>(0);
 
   const handleLoadStart = () => {
     if (isFirstLoad.current) {
@@ -146,19 +147,27 @@ const MathRenderer: React.FC<MathRendererProps> = ({
 
   const handleLoadEnd = () => {
     if (isFirstLoad.current) {
+      // Increased timeout to allow full WebView initialization and MathJax rendering
       setTimeout(() => {
         dispatch(setLoading(false));
         isFirstLoad.current = false;
-      }, 800);
+      }, 1500);
     }
   };
 
   return (
-    <View style={[styles.container, style]}>
+    <View 
+      style={[styles.container, style]}
+      onLayout={(event) => {
+        const { width } = event.nativeEvent.layout;
+        setContainerWidth(width);
+      }}
+    >
       <MathJax
         html={`
           <html>
             <head>
+              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
               <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
               <style>
                 body, span, mjx-container {
@@ -168,17 +177,23 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   color: ${color};
                   padding: 0;
                   margin: 0;
-                  letter-spacing: 0.5px; /* adds spacing between characters */
-                  line-height: 1.4;       /* better vertical alignment */
+                  letter-spacing: 0.5px;
+                  line-height: 1.4;
+                  display: inline-block;
+                  max-width: 100%;
+                }
+                mjx-container {
+                  display: inline-block !important;
+                  max-width: 100%;
                 }
                 mjx-mi {
-                  padding: 0 1px; /* adds spacing between math identifiers */
+                  padding: 0 1px;
                 }
                 mjx-mo {
                   padding: 0 1px;
                 }
                 mjx-sub {
-                  margin-left: 1px; /* separates subscripts like logₓ */
+                  margin-left: 1px;
                 }
               </style>
             </head>
@@ -205,6 +220,8 @@ const MathRenderer: React.FC<MathRendererProps> = ({
           SVG: {
             scale: 100,
             font: "TeX",
+            matchFontHeight: true,
+            mtextFontInherit: true,
           },
         }}
         style={{ backgroundColor: "transparent" }}
