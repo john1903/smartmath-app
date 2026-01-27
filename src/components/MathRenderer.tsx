@@ -77,7 +77,7 @@ const MathRenderer: React.FC<MathRendererProps> = ({
         html={`
           <html>
             <head>
-              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+              <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
               <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500&display=swap" rel="stylesheet">
               <style>
                 body {
@@ -124,9 +124,11 @@ const MathRenderer: React.FC<MathRendererProps> = ({
                   }, { passive: true });
                   
                   body.addEventListener('touchmove', function(e) {
-                    var touch = e.touches[0];
-                    var walk = (touch.pageX - startX);
-                    body.scrollLeft = scrollLeft - walk;
+                    if (e.touches && e.touches[0]) {
+                      var touch = e.touches[0];
+                      var walk = (touch.pageX - startX);
+                      body.scrollLeft = scrollLeft - walk;
+                    }
                   }, { passive: true });
                 });
               </script>
