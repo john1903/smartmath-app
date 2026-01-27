@@ -214,8 +214,8 @@ const MathRenderer: React.FC<MathRendererProps> = ({
           SVG: {
             scale: 100,
             font: "TeX",
-            matchFontHeight: true,
-            mtextFontInherit: true,
+            matchFontHeight: true,  // Matches SVG height to surrounding font for consistent baseline alignment
+            mtextFontInherit: true, // Allows text elements to inherit font from CSS for uniform appearance
           },
         }}
         style={{ backgroundColor: "transparent" }}
