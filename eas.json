@@ -10,7 +10,9 @@
       "android": { "buildType": "apk" },
       "ios": { "simulator": true },
       "env" : {
-        "API_URL": "https://api.smartmath.pl/api/v1"
+        "API_URL": "REPLACE_WITH_SST_API_URL",
+        "COGNITO_USER_POOL_ID": "REPLACE_WITH_USER_POOL_ID",
+        "COGNITO_USER_POOL_CLIENT_ID": "REPLACE_WITH_USER_POOL_CLIENT_ID"
       }
     },
      "preview": {
@@ -20,7 +22,9 @@
         "buildType": "apk"
       },
       "env" : {
-        "API_URL": "https://api.smartmath.pl/api/v1"
+        "API_URL": "REPLACE_WITH_SST_API_URL",
+        "COGNITO_USER_POOL_ID": "REPLACE_WITH_USER_POOL_ID",
+        "COGNITO_USER_POOL_CLIENT_ID": "REPLACE_WITH_USER_POOL_CLIENT_ID"
       }
     },
     "production": {
@@ -29,7 +33,9 @@
       "android": { "buildType": "app-bundle" },
       "ios": { "simulator": false },
       "env" : {
-        "API_URL": "https://api.smartmath.pl/api/v1"
+        "API_URL": "REPLACE_WITH_SST_API_URL",
+        "COGNITO_USER_POOL_ID": "REPLACE_WITH_USER_POOL_ID",
+        "COGNITO_USER_POOL_CLIENT_ID": "REPLACE_WITH_USER_POOL_CLIENT_ID"
       }
     }
   },

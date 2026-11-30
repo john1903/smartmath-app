@@ -17,7 +17,7 @@ import { useSelector } from "react-redux";
 
 interface RootState {
   auth: {
-    token?: string;
+    isSignedIn?: boolean;
   };
 }
 
@@ -38,7 +38,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
   placeholder = "Search",
   showDot,
 }) => {
-  const { token } = useSelector((state: RootState) => state?.auth);
+  const { isSignedIn } = useSelector((state: RootState) => state?.auth);
   const [searchText, setSearchText] = useState<string>("");
 
   return (
@@ -46,7 +46,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
       <View
         style={[
           styles.searchContainer,
-          { borderColor: token ? COLORS.borderColor : COLORS.secondary },
+          { borderColor: isSignedIn ? COLORS.borderColor : COLORS.secondary },
         ]}
       >
         <Ionicons

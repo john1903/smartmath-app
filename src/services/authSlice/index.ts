@@ -4,6 +4,7 @@ import {
   signIn as cognitoSignIn,
   signUp as cognitoSignUp,
 } from "aws-amplify/auth";
+import { Hub } from "aws-amplify/utils";
 
 import { uploadsEndPoint } from "../../config/endPoints";
 import {
@@ -24,6 +25,16 @@ import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import { api } from "../api";
 
 import i18n from "i18next";
+
+// Cognito rejections aren't serializable Error instances by default, which
+// trips RTK's dev-only serializableCheck — normalize to a plain object.
+const cognitoError = (err: any, fallbackName: string) => ({
+  error: {
+    status: "CUSTOM_ERROR" as const,
+    data: { message: err?.message },
+    error: err?.name ?? fallbackName,
+  },
+});
 
 export const AuthApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -49,13 +60,7 @@ export const AuthApi = api.injectEndpoints({
             },
           };
         } catch (err: any) {
-          return {
-            error: {
-              status: "CUSTOM_ERROR" as const,
-              data: err,
-              error: err?.name ?? "SignUpError",
-            },
-          };
+          return cognitoError(err, "SignUpError");
         }
       },
       async onQueryStarted(args, { dispatch, queryFulfilled }) {
@@ -109,13 +114,7 @@ export const AuthApi = api.injectEndpoints({
 
             return { data: { isSignUpComplete: result.isSignUpComplete } };
           } catch (err: any) {
-            return {
-              error: {
-                status: "CUSTOM_ERROR" as const,
-                data: err,
-                error: err?.name ?? "ConfirmSignUpError",
-              },
-            };
+            return cognitoError(err, "ConfirmSignUpError");
           }
         },
         async onQueryStarted(args, { dispatch, queryFulfilled }) {
@@ -157,13 +156,7 @@ export const AuthApi = api.injectEndpoints({
           await cognitoResendSignUpCode({ username: email });
           return { data: undefined };
         } catch (err: any) {
-          return {
-            error: {
-              status: "CUSTOM_ERROR" as const,
-              data: err,
-              error: err?.name ?? "ResendSignUpCodeError",
-            },
-          };
+          return cognitoError(err, "ResendSignUpCodeError");
         }
       },
       async onQueryStarted(_args, { dispatch, queryFulfilled }) {
@@ -193,6 +186,8 @@ export const AuthApi = api.injectEndpoints({
           });
 
           if (!isSignedIn) {
+            // Amplify v6 reports an unconfirmed account this way instead of
+            // throwing UserNotConfirmedException.
             return {
               error: {
                 status: "CUSTOM_ERROR" as const,
@@ -206,16 +201,19 @@ export const AuthApi = api.injectEndpoints({
           // RootNavigator listens to — no token to hand back to Redux.
           return { data: undefined };
         } catch (err: any) {
-          return {
-            error: {
-              status: "CUSTOM_ERROR" as const,
-              data: err,
-              error: err?.name ?? "SignInError",
-            },
-          };
+          // The session was actually still valid (e.g. a network blip made
+          // RootNavigator think it had signed out). Nothing to re-sign-in
+          // for — just resync RootNavigator's state via the same Hub event
+          // a real sign-in would dispatch.
+          if (err?.name === "UserAlreadyAuthenticatedException") {
+            Hub.dispatch("auth", { event: "signedIn" });
+            return { data: undefined };
+          }
+
+          return cognitoError(err, "SignInError");
         }
       },
-      async onQueryStarted(_args, { dispatch, queryFulfilled }) {
+      async onQueryStarted(args, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled;
 
@@ -233,11 +231,17 @@ export const AuthApi = api.injectEndpoints({
               i18n.t("sorry"),
               i18n.t("requestMessages.invalid_credentials")
             );
-          } else if (code === "UserNotConfirmedException") {
+          } else if (
+            code === "UserNotConfirmedException" ||
+            code === "CONFIRM_SIGN_UP"
+          ) {
             showErrorToast(
               i18n.t("sorry"),
               i18n.t("requestMessages.user_not_confirmed")
             );
+            args.navigation?.navigate("ConfirmSignUp", {
+              email: args.data.username,
+            });
           } else {
             showErrorToast(
               i18n.t("sorry"),

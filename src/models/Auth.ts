@@ -8,6 +8,7 @@ export interface LoginRequest {
 
 export interface LoginPayload {
   data: LoginRequest;
+  navigation: any;
 }
 
 // register user

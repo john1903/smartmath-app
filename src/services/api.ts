@@ -14,7 +14,12 @@ import { logoutUser } from "../utils/logout";
 const baseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
 
-  prepareHeaders: async (headers: any, { getState }: any) => {
+  // Also recognize RFC 7396 JSON Merge Patch as JSON so fetchBaseQuery
+  // still JSON.stringify's the body (see updateUser's merge-patch+json query).
+  isJsonContentType: (headers) =>
+    /json/i.test(headers.get("content-type") ?? ""),
+
+  prepareHeaders: async (headers: any, { getState, arg }: any) => {
     const lang = getState()?.lang?.language;
     headers.set("Accept-Language", lang);
 
@@ -27,7 +32,11 @@ const baseQuery = fetchBaseQuery({
     }
 
     headers.set("Accept", "application/json");
-    if (!headers.has("Content-Type")) {
+
+    // Don't force a JSON content type on FormData bodies — fetch needs to
+    // generate its own multipart boundary header for those.
+    const body = typeof arg === "object" ? arg?.body : undefined;
+    if (!headers.has("Content-Type") && !(body instanceof FormData)) {
       headers.set("Content-Type", "application/json");
     }
     return headers;

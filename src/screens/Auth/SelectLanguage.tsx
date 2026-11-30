@@ -27,7 +27,7 @@ const SelectLanguage = ({ navigation }: any) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
 
-  const { token } = useSelector((state: any) => state?.auth);
+  const { isSignedIn } = useSelector((state: any) => state?.auth);
   const { language } = useSelector((state: any) => state?.lang);
 
   console.log("language from redux ::::: ", language);
@@ -68,7 +68,7 @@ const SelectLanguage = ({ navigation }: any) => {
   };
 
   return (
-    <CustomBackground showImage={false} showBg={token ? false : true}>
+    <CustomBackground showImage={false} showBg={isSignedIn ? false : true}>
       <ScrollView contentContainerStyle={styles.container}>
         {/* Header */}
         <View style={styles.header}>
@@ -127,7 +127,7 @@ const SelectLanguage = ({ navigation }: any) => {
         </View>
 
         {/* Next Button */}
-        {!token && (
+        {!isSignedIn && (
           <View
             style={{
               flex: 1,

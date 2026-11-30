@@ -69,7 +69,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "SmartMath",
   slug: "SmartMath",
-  version: "1.0.0",
+  // Bumped: this release adds native modules (Amplify RN adapter,
+  // react-native-get-random-values) that older 1.0.0 binaries don't have.
+  // runtimeVersion policy is "appVersion", so this forces EAS Update to stop
+  // serving this JS bundle as an OTA update to those binaries.
+  version: "1.1.0",
   platforms: ["ios", "android"],
   orientation: "portrait",
   icon: "./assets/icon.png",

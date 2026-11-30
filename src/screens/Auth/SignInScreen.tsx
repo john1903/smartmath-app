@@ -70,7 +70,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
 
     if (!validate()) return;
     dispatch(setLoading(true));
-    await loginUser({ data: payload });
+    await loginUser({ data: payload, navigation });
   };
 
   return (
