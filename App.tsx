@@ -16,6 +16,7 @@ import Toast from "react-native-toast-message";
 import { enableScreens } from "react-native-screens";
 import { ThemeProvider } from "./src/context/ThemeContext";
 import { ToastConfigComponent } from "./src/utils/toast";
+import ErrorBoundary from "./src/components/ErrorBoundary";
 
 const LANGUAGE_KEY = "appLanguage";
 
@@ -58,21 +59,23 @@ export default function App() {
   }
 
   return (
-    <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <I18nextProvider i18n={i18n}>
-          <NavigationContainer>
-            <ThemeProvider>
-              <RootNavigator />
-              <ToastConfigComponent />
-              <StatusBar style="auto" />
-            </ThemeProvider>
-          </NavigationContainer>
-        </I18nextProvider>
-      </PersistGate>
-      <GlobalLoader />
-      <Toast />
-    </Provider>
+    <ErrorBoundary>
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <I18nextProvider i18n={i18n}>
+            <NavigationContainer>
+              <ThemeProvider>
+                <RootNavigator />
+                <ToastConfigComponent />
+                <StatusBar style="auto" />
+              </ThemeProvider>
+            </NavigationContainer>
+          </I18nextProvider>
+        </PersistGate>
+        <GlobalLoader />
+        <Toast />
+      </Provider>
+    </ErrorBoundary>
   );
 }
 
