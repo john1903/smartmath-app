@@ -69,42 +69,49 @@ const ConfirmSignUpScreen: React.FC<ConfirmSignUpScreenProps> = ({
         <BackButton onPress={() => navigation.goBack()} />
 
         <View style={styles.innerContainer}>
-          <View style={styles.mainTitleContainer}>
-            <Text style={styles.title}>{t("confirmAccount")}</Text>
-            <Text style={styles.subtitle}>
-              {t("confirmAccountSubtitle", { email })}
-            </Text>
-          </View>
+          <View>
+            <View style={styles.mainTitleContainer}>
+              <Text style={styles.title}>{t("confirmAccount")}</Text>
+              <Text style={styles.subtitle}>
+                {t("confirmAccountSubtitle", { email })}
+              </Text>
+            </View>
 
-          <View style={styles.inputWrapper}>
-            <AnimatedInput
-              label={t("confirmationCode")}
-              value={code}
-              onChangeText={(text: string) => {
-                setCode(text);
-                setError("");
+            <View style={styles.inputWrapper}>
+              <AnimatedInput
+                label={t("confirmationCode")}
+                value={code}
+                onChangeText={(text: string) => {
+                  setCode(text);
+                  setError("");
+                }}
+                error={error}
+                keyboardType="number-pad"
+              />
+              {error && <Text style={styles.errorTextAbsolute}>{error}</Text>}
+            </View>
+
+            <CustomButton
+              title={t("confirm")}
+              buttonStyle={{ width: "100%", marginVertical: 10 }}
+              textStyle={{
+                color: COLORS.white,
+                fontSize: FONTSIZE.size16,
+                fontFamily: FONTS.UrbanistSemiBold,
+                includeFontPadding: false,
               }}
-              error={error}
-              keyboardType="number-pad"
+              onPress={confirmFunc}
             />
-            {error && <Text style={styles.errorTextAbsolute}>{error}</Text>}
+
+            <TouchableOpacity style={styles.resendBtn} onPress={resendFunc}>
+              <Text style={styles.resendText}>{t("resendCode")}</Text>
+            </TouchableOpacity>
           </View>
 
-          <CustomButton
-            title={t("confirm")}
-            buttonStyle={{ width: "100%", marginVertical: 10 }}
-            textStyle={{
-              color: COLORS.white,
-              fontSize: FONTSIZE.size16,
-              fontFamily: FONTS.UrbanistSemiBold,
-              includeFontPadding: false,
-            }}
-            onPress={confirmFunc}
-          />
-
-          <TouchableOpacity style={styles.resendBtn} onPress={resendFunc}>
-            <Text style={styles.resendText}>{t("resendCode")}</Text>
-          </TouchableOpacity>
+          <Text style={styles.footerText}>
+            {t("terms_text")} <Text style={styles.link}>{t("terms")}</Text>{" "}
+            {t("and")} <Text style={styles.link}>{t("privacy")}</Text>.
+          </Text>
         </View>
       </KeyboardAwareScrollView>
     </CustomBackground>
@@ -123,6 +130,7 @@ const styles = StyleSheet.create({
   innerContainer: {
     marginHorizontal: 20,
     flex: 1,
+    justifyContent: "space-between",
   },
   mainTitleContainer: {
     marginVertical: 10,
@@ -156,6 +164,18 @@ const styles = StyleSheet.create({
   resendText: {
     color: COLORS.black,
     fontSize: FONTSIZE.size14,
+    fontFamily: FONTS.UrbanistSemiBold,
+  },
+  footerText: {
+    marginTop: 20,
+    textAlign: "center",
+    fontSize: FONTSIZE.size12,
+    fontFamily: FONTS.UrbanistRegular,
+    color: COLORS.secondary,
+  },
+  link: {
+    color: COLORS.black,
+    fontSize: FONTSIZE.size12,
     fontFamily: FONTS.UrbanistSemiBold,
   },
 });

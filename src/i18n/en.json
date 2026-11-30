@@ -196,7 +196,6 @@
     "token_usage_data_not_found":"Token usage data not found for the user",
     "user_not_confirmed": "Please confirm your account first",
     "invalid_confirmation_code": "Invalid or expired code",
-    "account_confirmed_successfully": "Account confirmed successfully!",
     "code_resent_successfully": "A new code has been sent to your email"
   },
   "download": "Download",

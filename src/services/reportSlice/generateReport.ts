@@ -1,4 +1,5 @@
 import { GetReportEndPoint } from "../../config/endPoints";
+import i18n from "../../i18n/i18n";
 import {
   GenerateReportPayload,
   GenerateReportResponse,
@@ -23,7 +24,10 @@ export default (build: ApiBuilder) =>
         console.log(" generate reports res :::::::>>>>", res);
       } catch (err) {
         console.log("generate report error", err);
-        showErrorToast("Something went wrong");
+        showErrorToast(
+          i18n.t("sorry"),
+          i18n.t("requestMessages.something_went_wrong")
+        );
       } finally {
         dispatch(setLoading(false));
       }

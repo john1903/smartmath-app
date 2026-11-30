@@ -71,8 +71,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: "SmartMath",
   // Bumped: this release adds native modules (Amplify RN adapter,
   // react-native-get-random-values) that older 1.0.0 binaries don't have.
-  // runtimeVersion policy is "appVersion", so this forces EAS Update to stop
-  // serving this JS bundle as an OTA update to those binaries.
+  // runtimeVersion is set manually (bare workflow doesn't support policies)
+  // and bumped alongside version to stop EAS Update from serving this JS
+  // bundle as an OTA update to those older binaries.
   version: "1.1.0",
   platforms: ["ios", "android"],
   orientation: "portrait",
@@ -119,9 +120,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   owner: "jan.gluzniewicz",
-  runtimeVersion: {
-    policy: "appVersion",
-  },
+  runtimeVersion: "1.1.0",
   updates: {
     url: "https://u.expo.dev/f61905c9-ee9f-4931-bbae-bb6102a51c66",
   },

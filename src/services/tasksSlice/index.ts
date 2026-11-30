@@ -11,6 +11,7 @@ import { ExerciseResponse } from "../../models/ExerciseDetail";
 import { GetExercisesResponse } from "../../models/Exercises";
 import { ExerciseStats } from "../../models/ExerciseStats";
 
+import i18n from "../../i18n/i18n";
 import type { RootState } from "../../store";
 import { setLoading } from "../../store/loading";
 import { setAllExercise } from "../../store/tasks";
@@ -117,7 +118,10 @@ export const TasksApi = api.injectEndpoints({
 
           console.log("error submit answer ::: ", JSON.stringify(e));
 
-          showErrorToast("Something went wrong");
+          showErrorToast(
+            i18n.t("sorry"),
+            i18n.t("requestMessages.something_went_wrong")
+          );
         }
       },
     }),

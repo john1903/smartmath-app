@@ -197,7 +197,6 @@
     "token_usage_data_not_found": "Nie znaleziono danych o zużyciu tokenów",
     "user_not_confirmed": "Najpierw potwierdź swoje konto",
     "invalid_confirmation_code": "Nieprawidłowy lub wygasły kod",
-    "account_confirmed_successfully": "Konto zostało potwierdzone!",
     "code_resent_successfully": "Nowy kod został wysłany na Twój e-mail"
   },
   "download": "Pobierz",

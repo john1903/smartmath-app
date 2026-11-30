@@ -60,6 +60,21 @@ export const AuthApi = api.injectEndpoints({
             },
           };
         } catch (err: any) {
+          if (err?.name === "UsernameExistsException") {
+            // The email already has a Cognito user. If they abandoned the
+            // confirmation step last time (e.g. backed out of that screen),
+            // the account is still unconfirmed — resend the code and let
+            // them continue instead of hitting a dead end. If the account
+            // is already confirmed, this throws and we fall through to the
+            // normal "email already in use" error below.
+            try {
+              await cognitoResendSignUpCode({ username: data.email });
+              return { data: { isSignUpComplete: false } };
+            } catch {
+              // fall through
+            }
+          }
+
           return cognitoError(err, "SignUpError");
         }
       },
@@ -70,10 +85,6 @@ export const AuthApi = api.injectEndpoints({
           const { navigation, data } = args;
 
           dispatch(setLoading(false));
-          showSuccessToast(
-            i18n.t("congratulations"),
-            i18n.t("requestMessages.user_created_successfully")
-          );
 
           navigation.navigate("ConfirmSignUp", { email: data.email });
         } catch (e: any) {
@@ -126,7 +137,7 @@ export const AuthApi = api.injectEndpoints({
             dispatch(setLoading(false));
             showSuccessToast(
               i18n.t("congratulations"),
-              i18n.t("requestMessages.account_confirmed_successfully")
+              i18n.t("requestMessages.user_created_successfully")
             );
 
             navigation.navigate("SignIn");
@@ -150,11 +161,11 @@ export const AuthApi = api.injectEndpoints({
       }
     ),
 
-    resendSignUpCode: builder.mutation<void, ResendSignUpCodePayload>({
+    resendSignUpCode: builder.mutation<null, ResendSignUpCodePayload>({
       queryFn: async ({ email }) => {
         try {
           await cognitoResendSignUpCode({ username: email });
-          return { data: undefined };
+          return { data: null };
         } catch (err: any) {
           return cognitoError(err, "ResendSignUpCodeError");
         }
@@ -177,7 +188,7 @@ export const AuthApi = api.injectEndpoints({
       },
     }),
 
-    loginUser: builder.mutation<void, LoginPayload>({
+    loginUser: builder.mutation<null, LoginPayload>({
       queryFn: async ({ data }) => {
         try {
           const { isSignedIn, nextStep } = await cognitoSignIn({
@@ -199,7 +210,7 @@ export const AuthApi = api.injectEndpoints({
 
           // Amplify dispatches a Hub "signedIn" event here, which is what
           // RootNavigator listens to — no token to hand back to Redux.
-          return { data: undefined };
+          return { data: null };
         } catch (err: any) {
           // The session was actually still valid (e.g. a network blip made
           // RootNavigator think it had signed out). Nothing to re-sign-in
@@ -207,7 +218,7 @@ export const AuthApi = api.injectEndpoints({
           // a real sign-in would dispatch.
           if (err?.name === "UserAlreadyAuthenticatedException") {
             Hub.dispatch("auth", { event: "signedIn" });
-            return { data: undefined };
+            return { data: null };
           }
 
           return cognitoError(err, "SignInError");

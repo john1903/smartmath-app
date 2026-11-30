@@ -40,6 +40,17 @@ interface TokenPlan {
   save?: string;
 }
 
+// Static purchase options — unrelated to the usage fetch below, so they
+// don't need to live in state or depend on that request succeeding.
+const TOKEN_PLANS: TokenPlan[] = [
+  { id: 1, price: "$4.99", tokens: "100 Tokens" },
+  { id: 2, price: "$9.99", tokens: "500 Tokens" },
+  { id: 3, price: "$14.99", tokens: "1000 Tokens", save: "25%" },
+  { id: 4, price: "$24.99", tokens: "2000 Tokens", save: "30%" },
+  { id: 5, price: "$49.99", tokens: "5000 Tokens", save: "40%" },
+  { id: 6, price: "$99.99", tokens: "10000 Tokens", save: "50%" },
+];
+
 const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
   const dispatch = useDispatch();
   const { t } = useTranslation();
@@ -48,9 +59,7 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
   const [data, setData] = useState<PromptUsageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  const [plans, setPlans] = useState<TokenPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<TokenPlan | null>(null);
 
   const usage = data?.tokensUsed ?? 0;
@@ -63,21 +72,11 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
       try {
         if (showGlobalLoader) dispatch(setLoading(true));
         setIsLoading(true);
-        setError(null);
 
         const res = await getPrompts().unwrap();
         setData(res);
-
-        setPlans([
-          { id: 1, price: "$4.99", tokens: "100 Tokens" },
-          { id: 2, price: "$9.99", tokens: "500 Tokens" },
-          { id: 3, price: "$14.99", tokens: "1000 Tokens", save: "25%" },
-          { id: 4, price: "$24.99", tokens: "2000 Tokens", save: "30%" },
-          { id: 5, price: "$49.99", tokens: "5000 Tokens", save: "40%" },
-          { id: 6, price: "$99.99", tokens: "10000 Tokens", save: "50%" },
-        ]);
       } catch (err) {
-        setError("Failed to fetch data");
+        console.log("fetch prompts error", err);
       } finally {
         setIsLoading(false);
         if (showGlobalLoader) dispatch(setLoading(false));
@@ -139,8 +138,6 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
 
           {isLoading ? (
             <ActivityIndicator size="small" color={COLORS.primary} />
-          ) : error ? (
-            <Text style={styles.errorText}>{error}</Text>
           ) : (
             <>
               <View style={styles.infoRow}>
@@ -171,7 +168,7 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
         </View>
 
         <TokenTileGrid
-          plans={plans}
+          plans={TOKEN_PLANS}
           selectedId={selectedPlan?.id ?? null}
           onSelect={(plan) => setSelectedPlan(plan)}
         />
@@ -240,12 +237,6 @@ const styles = StyleSheet.create({
     fontSize: FONTSIZE.size12,
     fontFamily: FONTS.UrbanistMedium,
     color: COLORS.danger,
-  },
-  errorText: {
-    textAlign: "center",
-    color: COLORS.danger,
-    fontSize: FONTSIZE.size13,
-    fontFamily: FONTS.UrbanistMedium,
   },
   bottomButton: {
     justifyContent: "center",

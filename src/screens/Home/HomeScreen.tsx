@@ -23,6 +23,7 @@ import ProgressCard from "../../components/ProgressCard";
 import CategoryButton from "../../components/CategoryButton";
 import QuestionCard from "../../components/QuestionCard";
 import AnimatedDatePicker from "../../components/AnimatedDatePicker";
+import EmptyState from "../../components/EmptyState";
 
 import {
   useLazyGetAllRecommendedExerciseQuery,
@@ -244,7 +245,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       {/* Cards */}
       <View style={styles.cardsRow}>
         <StatCard
-          value={userExerciseStatus?.totalAnswers}
+          value={total}
           onCalendarPress={() => setCalendarVisible(true)}
         />
         <ProgressCard
@@ -326,15 +327,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
                 />
               ))
             ) : (
-              <Text
-                style={{
-                  textAlign: "center",
-                  marginTop: 20,
-                  color: COLORS.secondary,
-                }}
-              >
-                {t("noRecommendedTaskFound")}
-              </Text>
+              <EmptyState message={t("noRecommendedTaskFound")} />
             )}
           </View>
         </ScrollView>

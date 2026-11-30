@@ -1,10 +1,8 @@
 import { GetReportEndPoint } from "../../config/endPoints";
-import i18n from "../../i18n/i18n";
 import { ReportResponse } from "../../models/Report";
 import { ApiBuilder } from "../api";
 import { setLoading } from "../../store/loading";
 import { setAllReports } from "../../store/reports";
-import { showErrorToast } from "../../utils/toast";
 
 export default (build: ApiBuilder) =>
   build.query<ReportResponse, { cursor?: string; limit?: number } | void>({
@@ -38,13 +36,6 @@ export default (build: ApiBuilder) =>
         }
       } catch (e: any) {
         console.log(" reports fetch error", e);
-        if (e?.meta?.response?.status === 400) {
-          showErrorToast(i18n.t("requestMessages.invalid_request_parameters"));
-        } else if (e?.meta?.response?.status === 401) {
-          showErrorToast(i18n.t("requestMessages.unauthorized"));
-        } else {
-          showErrorToast(e?.error?.data?.message || e?.error?.error);
-        }
       } finally {
         dispatch(setLoading(false));
       }

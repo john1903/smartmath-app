@@ -22,6 +22,7 @@ import QuestionCard from "../../components/QuestionCard";
 import CustomHeader from "../../components/CustomHeader";
 import SearchBar from "../../components/SearchBar";
 import FilterBottomSheet from "../../components/FilterBottomSheet";
+import EmptyState from "../../components/EmptyState";
 import { useLazyGetAllExerciseQuery } from "../../services/tasksSlice";
 import { setLoading } from "../../store/loading";
 import { useLazyGetCategoriesQuery } from "../../services/categoriesSlice";
@@ -229,9 +230,7 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             />
           }
           ListEmptyComponent={
-            !isFetching ? (
-              <Text style={styles.noData}>{t("tasks.noData")}</Text>
-            ) : null
+            !isFetching ? <EmptyState message={t("tasks.noData")} /> : null
           }
         />
       </View>
@@ -266,12 +265,5 @@ const styles = StyleSheet.create({
   recommendedContainer: {
     flex: 1,
     marginHorizontal: 20,
-  },
-  noData: {
-    textAlign: "center",
-    fontSize: FONTSIZE.size16,
-    fontFamily: FONTS.UrbanistRegular,
-    color: COLORS.secondary,
-    marginTop: 20,
   },
 });

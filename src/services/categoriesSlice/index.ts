@@ -1,10 +1,8 @@
 import { GetCategoriesEndPoint } from "../../config/endPoints";
-import i18n from "../../i18n/i18n";
 import { GetCategoriesResponse } from "../../models/Categories";
 import { setAllCategories } from "../../store/categories";
 
 import { setLoading } from "../../store/loading";
-import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 import { api } from "../api";
 
@@ -28,18 +26,8 @@ export const CategoriesApi = api.injectEndpoints({
             dispatch(setLoading(false));
           }, 1500);
         } catch (e: any) {
+          console.log("get categories error", e);
           dispatch(setLoading(false));
-          if (e?.meta?.response?.status === 401) {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.unauthorized")
-            );
-          } else {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.something_went_wrong")
-            );
-          }
         }
       },
     }),

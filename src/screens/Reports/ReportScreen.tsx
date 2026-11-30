@@ -20,6 +20,7 @@ import AnimatedDatePicker from "../../components/AnimatedDatePicker";
 import ReportTile from "../../components/ReportTile";
 import CustomButton from "../../components/CustomButton";
 import GlobalModal from "../../components/GlobalModal";
+import EmptyState from "../../components/EmptyState";
 
 import COLORS from "../../theme/colors";
 import FONTS from "../../theme/fonts";
@@ -311,17 +312,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
               onOptionSelect={(val) => handleOptionSelect(val, item)}
             />
           )}
-          ListEmptyComponent={() => (
-            <Text
-              style={{
-                textAlign: "center",
-                marginTop: 20,
-                color: COLORS.secondary,
-              }}
-            >
-              {t("noReportsFound")}
-            </Text>
-          )}
+          ListEmptyComponent={() => <EmptyState message={t("noReportsFound")} />}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
