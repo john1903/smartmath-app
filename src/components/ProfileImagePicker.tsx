@@ -281,7 +281,7 @@ const ProfileImagePicker: React.FC<ProfileImagePickerProps> = ({
       onImagePicked?.(compressedUri);
 
       const formData = new FormData();
-      formData.append("category", "USER");
+      formData.append("category", "user");
       formData.append("file", {
         uri: compressedUri,
         name: "profile.jpg",
@@ -293,7 +293,7 @@ const ProfileImagePicker: React.FC<ProfileImagePickerProps> = ({
       const uploadedFile = await updateFile(payload).unwrap();
 
       if (uploadedFile?.id) {
-        const updatePayload = { data: { avatarFileId: uploadedFile.id } };
+        const updatePayload = { data: { avatarId: uploadedFile.id } };
         await updateUser(updatePayload).unwrap();
         // showSuccessToast(t("profileUpdateSuccessfully"));
       } else {

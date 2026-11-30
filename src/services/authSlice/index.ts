@@ -1,20 +1,24 @@
 import {
-  userDetailEndPoint,
-  userFileEndPoint,
-  userLoginEndPoint,
-  userRegisterEndPoint,
-} from "../../config/endPoints";
+  confirmSignUp as cognitoConfirmSignUp,
+  resendSignUpCode as cognitoResendSignUpCode,
+  signIn as cognitoSignIn,
+  signUp as cognitoSignUp,
+} from "aws-amplify/auth";
+
+import { uploadsEndPoint } from "../../config/endPoints";
 import {
-  LoginRequest,
-  LoginResponse,
+  ConfirmSignUpPayload,
+  ConfirmSignUpResponse,
+  LoginPayload,
   RegisterUserPayload,
   RegisterUserResponse,
+  ResendSignUpCodePayload,
   UpdateUserPayload,
   UpdateUserResponse,
 } from "../../models/Auth";
 import { UploadFilePayload, UploadFileResponse } from "../../models/File";
 
-import { setRefreshToken, setToken, setUser } from "../../store/auth";
+import { setUser } from "../../store/auth";
 import { setLoading } from "../../store/loading";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import { api } from "../api";
@@ -24,45 +28,65 @@ import i18n from "i18next";
 export const AuthApi = api.injectEndpoints({
   endpoints: (builder) => ({
     registerUser: builder.mutation<RegisterUserResponse, RegisterUserPayload>({
-      query: ({ data }) => {
-        return {
-          url: userRegisterEndPoint,
-          method: "post",
-          body: data,
-        };
-      },
-      transformResponse: (result: RegisterUserResponse) => result,
-      async onQueryStarted(args, { dispatch, queryFulfilled, getState }) {
+      queryFn: async ({ data }) => {
         try {
-          const { data } = await queryFulfilled;
+          const result = await cognitoSignUp({
+            username: data.email,
+            password: data.password,
+            options: {
+              userAttributes: {
+                email: data.email,
+                given_name: data.firstName,
+                family_name: data.lastName,
+              },
+            },
+          });
 
-          const { navigation } = args;
-          console.log(
-            "register user response :::::::::::: ",
-            JSON.stringify(data)
-          );
+          return {
+            data: {
+              userId: result.userId,
+              isSignUpComplete: result.isSignUpComplete,
+            },
+          };
+        } catch (err: any) {
+          return {
+            error: {
+              status: "CUSTOM_ERROR" as const,
+              data: err,
+              error: err?.name ?? "SignUpError",
+            },
+          };
+        }
+      },
+      async onQueryStarted(args, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
 
+          const { navigation, data } = args;
+
+          dispatch(setLoading(false));
           showSuccessToast(
             i18n.t("congratulations"),
             i18n.t("requestMessages.user_created_successfully")
           );
 
-          navigation.navigate("SignIn");
-
-          dispatch(setLoading(false));
+          navigation.navigate("ConfirmSignUp", { email: data.email });
         } catch (e: any) {
-          console.log("register user error :::::::::::: ", JSON.stringify(e));
           dispatch(setLoading(false));
 
-          if (e?.meta?.response?.status === 400) {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.invalid_request_data")
-            );
-          } else if (e?.meta?.response?.status === 409) {
+          const code = e?.error?.error;
+          if (code === "UsernameExistsException") {
             showErrorToast(
               i18n.t("sorry"),
               i18n.t("requestMessages.email_already_use")
+            );
+          } else if (
+            code === "InvalidPasswordException" ||
+            code === "InvalidParameterException"
+          ) {
+            showErrorToast(
+              i18n.t("sorry"),
+              i18n.t("requestMessages.invalid_request_data")
             );
           } else {
             showErrorToast(
@@ -73,52 +97,151 @@ export const AuthApi = api.injectEndpoints({
         }
       },
     }),
-    loginUser: builder.mutation<
-      LoginResponse,
-      { data: LoginRequest; navigation?: any }
-    >({
-      query: ({ data }) => {
-        return {
-          url: userLoginEndPoint,
-          method: "post",
-          body: data,
-        };
-      },
-      transformResponse: (result: LoginResponse) => result,
-      //   invalidatesTags: ['readUser'],
-      async onQueryStarted(args, { dispatch, queryFulfilled, getState }) {
-        try {
-          const { data } = await queryFulfilled;
-          const { navigation } = args;
 
-          console.log(
-            "login user response :::::::::::: ",
-            JSON.stringify(data)
+    confirmSignUp: builder.mutation<ConfirmSignUpResponse, ConfirmSignUpPayload>(
+      {
+        queryFn: async ({ data }) => {
+          try {
+            const result = await cognitoConfirmSignUp({
+              username: data.email,
+              confirmationCode: data.confirmationCode,
+            });
+
+            return { data: { isSignUpComplete: result.isSignUpComplete } };
+          } catch (err: any) {
+            return {
+              error: {
+                status: "CUSTOM_ERROR" as const,
+                data: err,
+                error: err?.name ?? "ConfirmSignUpError",
+              },
+            };
+          }
+        },
+        async onQueryStarted(args, { dispatch, queryFulfilled }) {
+          try {
+            await queryFulfilled;
+
+            const { navigation } = args;
+
+            dispatch(setLoading(false));
+            showSuccessToast(
+              i18n.t("congratulations"),
+              i18n.t("requestMessages.account_confirmed_successfully")
+            );
+
+            navigation.navigate("SignIn");
+          } catch (e: any) {
+            dispatch(setLoading(false));
+
+            const code = e?.error?.error;
+            if (code === "CodeMismatchException" || code === "ExpiredCodeException") {
+              showErrorToast(
+                i18n.t("sorry"),
+                i18n.t("requestMessages.invalid_confirmation_code")
+              );
+            } else {
+              showErrorToast(
+                i18n.t("sorry"),
+                i18n.t("requestMessages.something_went_wrong")
+              );
+            }
+          }
+        },
+      }
+    ),
+
+    resendSignUpCode: builder.mutation<void, ResendSignUpCodePayload>({
+      queryFn: async ({ email }) => {
+        try {
+          await cognitoResendSignUpCode({ username: email });
+          return { data: undefined };
+        } catch (err: any) {
+          return {
+            error: {
+              status: "CUSTOM_ERROR" as const,
+              data: err,
+              error: err?.name ?? "ResendSignUpCodeError",
+            },
+          };
+        }
+      },
+      async onQueryStarted(_args, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          showSuccessToast(
+            i18n.t("congratulations"),
+            i18n.t("requestMessages.code_resent_successfully")
           );
+        } catch (e: any) {
+          showErrorToast(
+            i18n.t("sorry"),
+            i18n.t("requestMessages.something_went_wrong")
+          );
+        } finally {
+          dispatch(setLoading(false));
+        }
+      },
+    }),
+
+    loginUser: builder.mutation<void, LoginPayload>({
+      queryFn: async ({ data }) => {
+        try {
+          const { isSignedIn, nextStep } = await cognitoSignIn({
+            username: data.username,
+            password: data.password,
+          });
+
+          if (!isSignedIn) {
+            return {
+              error: {
+                status: "CUSTOM_ERROR" as const,
+                data: nextStep,
+                error: nextStep.signInStep,
+              },
+            };
+          }
+
+          // Amplify dispatches a Hub "signedIn" event here, which is what
+          // RootNavigator listens to — no token to hand back to Redux.
+          return { data: undefined };
+        } catch (err: any) {
+          return {
+            error: {
+              status: "CUSTOM_ERROR" as const,
+              data: err,
+              error: err?.name ?? "SignInError",
+            },
+          };
+        }
+      },
+      async onQueryStarted(_args, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
 
           dispatch(setLoading(false));
-          dispatch(setToken(data?.token));
-          dispatch(setRefreshToken(data?.refreshToken));
           showSuccessToast(
             i18n.t("congratulations"),
             i18n.t("requestMessages.user_authenticated_successfully")
           );
         } catch (e: any) {
-          console.log(
-            "login user response error :::::::::::: ",
-            JSON.stringify(e)
-          );
           dispatch(setLoading(false));
 
-          if (e?.meta?.response?.status === 401) {
+          const code = e?.error?.error;
+          if (code === "NotAuthorizedException") {
             showErrorToast(
               i18n.t("sorry"),
               i18n.t("requestMessages.invalid_credentials")
             );
+          } else if (code === "UserNotConfirmedException") {
+            showErrorToast(
+              i18n.t("sorry"),
+              i18n.t("requestMessages.user_not_confirmed")
+            );
           } else {
             showErrorToast(
               i18n.t("sorry"),
-              e?.error?.data?.message || e?.error?.error
+              i18n.t("requestMessages.something_went_wrong")
             );
           }
         }
@@ -127,29 +250,25 @@ export const AuthApi = api.injectEndpoints({
 
     updateUser: builder.mutation<UpdateUserResponse, UpdateUserPayload>({
       query: ({ data }) => {
-        console.log("data for update user :::: ", JSON.stringify(data));
         return {
           url: "/users/me",
           method: "PATCH",
           body: data,
+          // RFC 7396 JSON Merge Patch — our prepareHeaders only defaults
+          // Content-Type when the request doesn't already set one.
+          headers: { "Content-Type": "application/merge-patch+json" },
         };
       },
 
       async onQueryStarted(args, { dispatch, queryFulfilled }) {
         try {
-          const { meta, data }: any = await queryFulfilled; // meta has response info
-          const status = meta?.response?.status;
+          const { data } = await queryFulfilled;
 
-          console.log("user data ::: ", JSON.stringify(data));
-
-          if (status === 204) {
-            setTimeout(() => {
-              showSuccessToast(
-                i18n.t("congratulations"),
-                i18n.t("requestMessages.user_update_successfully")
-              );
-            }, 1000);
-          }
+          dispatch(setUser(data));
+          showSuccessToast(
+            i18n.t("congratulations"),
+            i18n.t("requestMessages.user_update_successfully")
+          );
         } catch (err: any) {
           console.log("Update user error ::::::::::: ", err);
           showErrorToast(i18n.t("sorry"), "Something went wrong!");
@@ -161,14 +280,13 @@ export const AuthApi = api.injectEndpoints({
     updateFile: builder.mutation<UploadFileResponse, UploadFilePayload>({
       query: ({ data }) => {
         return {
-          url: userFileEndPoint,
+          url: uploadsEndPoint,
           method: "post",
           body: data,
           formData: true,
         };
       },
       transformResponse: (result: UploadFileResponse) => result,
-      //   invalidatesTags: ['readUser'],
       async onQueryStarted(args, { dispatch, queryFulfilled, getState }) {
         try {
           const { data } = await queryFulfilled;
@@ -188,16 +306,14 @@ export const AuthApi = api.injectEndpoints({
             i18n.t("sorry"),
             e?.error?.data?.message || e?.error?.error
           );
-          // showErrorToast("Something went wrong");
         }
       },
     }),
 
     deleteFile: builder.mutation({
       query: ({ id }: any) => {
-        console.log("datta ", id);
         return {
-          url: `${userFileEndPoint}/${id}`,
+          url: `${uploadsEndPoint}/${id}`,
           method: "delete",
         };
       },
@@ -234,10 +350,10 @@ export const AuthApi = api.injectEndpoints({
 
 export const {
   useRegisterUserMutation,
+  useConfirmSignUpMutation,
+  useResendSignUpCodeMutation,
   useLoginUserMutation,
   useUpdateUserMutation,
   useUpdateFileMutation,
   useDeleteFileMutation,
-  //   useForgotPasswordMutation,
-  //   useLogoutUserMutation,
 } = AuthApi;

@@ -366,7 +366,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
       }
 
       const formData = new FormData();
-      formData.append("category", "ANSWER");
+      formData.append("category", "answer");
       formData.append("file", {
         uri: Platform.OS === "ios" ? file.uri.replace("file://", "") : file.uri,
         name: file.fileName || file.name || "upload.jpg",
@@ -445,7 +445,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
       dispatch(setLoading(false));
 
       showSuccessToast(t("answerSubmittedSuccessfully"));
-      if (response?.feedbackStatus === "PENDING") {
+      if (response?.feedbackStatus === "pending") {
         setTimeout(() => setWaitingPopup(true), 1000);
       }
       setSubmitted(true);
@@ -462,8 +462,8 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
     const fetchPrompts = async () => {
       try {
         const res = await getPrompts().unwrap();
-        if (res?.usage !== undefined && res?.limit !== undefined) {
-          const available = res.limit - res.usage;
+        if (res?.tokensUsed !== undefined && res?.tokensLimit !== undefined) {
+          const available = res.tokensLimit - res.tokensUsed;
           setAppToken(available >= 0 ? available : 0);
         }
       } catch (error) {
@@ -626,7 +626,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
             </View>
           ) : (
             <View>
-              {answer?.feedbackStatus === "PENDING" ? (
+              {answer?.feedbackStatus === "pending" ? (
                 <View style={{ marginVertical: 20 }}>
                   <Text style={styles.commentHeading}>
                     {t("systemComment")}
@@ -664,23 +664,23 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
                         styles.commentStatus,
                         {
                           color:
-                            answer?.feedbackStatus === "INCORRECT" ||
-                            answer?.feedbackStatus === "FAILED"
+                            answer?.feedbackStatus === "incorrect" ||
+                            answer?.feedbackStatus === "failed"
                               ? COLORS.danger
                               : COLORS.green,
                         },
                       ]}
                     >
-                      {answer?.feedbackStatus === "INCORRECT" ||
-                      answer?.feedbackStatus === "FAILED"
+                      {answer?.feedbackStatus === "incorrect" ||
+                      answer?.feedbackStatus === "failed"
                         ? t("exerciseWrong")
                         : t("exerciseCorrectly")}
                     </Text>
                   </View>
 
                   <View style={styles.buttons}>
-                    {(answer?.feedbackStatus === "INCORRECT" ||
-                      answer?.feedbackStatus === "FAILED") && (
+                    {(answer?.feedbackStatus === "incorrect" ||
+                      answer?.feedbackStatus === "failed") && (
                       <CustomButton
                         title={t("retry")}
                         buttonStyle={[styles.btnStyle, styles.retryBtn]}

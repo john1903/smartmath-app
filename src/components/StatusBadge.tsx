@@ -7,13 +7,11 @@ import { useTranslation } from "react-i18next";
 
 type StatusType =
   | "solve"
-  | "CORRECT"
-  | "PENDING"
-  | "INCORRECT"
-  | "FAILED"
-  | "NOT_ENOUGH_TOKENS"
-  | "COMPLETED"
-  | "INCOMPLETE"
+  | "correct"
+  | "pending"
+  | "incorrect"
+  | "failed"
+  | "completed"
   | string;
 
 interface StatusBadgeProps {
@@ -22,13 +20,11 @@ interface StatusBadgeProps {
 
 const STATUS_STYLES: Record<string, ViewStyle> = {
   solve: { backgroundColor: COLORS.primary },
-  CORRECT: { backgroundColor: "#3CCB3C" },
-  PENDING: { backgroundColor: "#FFD54F" },
-  INCORRECT: { backgroundColor: "#FD1207" },
-  FAILED: { backgroundColor: "#FD1207" },
-  NOT_ENOUGH_TOKENS: { backgroundColor: "#BCAAA4" },
-  COMPLETED: { backgroundColor: "#3CCB3C" },
-  INCOMPLETE: { backgroundColor: "#FD1207" },
+  correct: { backgroundColor: "#3CCB3C" },
+  pending: { backgroundColor: "#FFD54F" },
+  incorrect: { backgroundColor: "#FD1207" },
+  failed: { backgroundColor: "#FD1207" },
+  completed: { backgroundColor: "#3CCB3C" },
 };
 
 const StatusBadge: React.FC<StatusBadgeProps> = ({ status }) => {

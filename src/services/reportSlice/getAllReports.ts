@@ -7,11 +7,14 @@ import { setAllReports } from "../../store/reports";
 import { showErrorToast } from "../../utils/toast";
 
 export default (build: ApiBuilder) =>
-  build.query<ReportResponse, { page?: number; size?: number } | void>({
-    query: (params: { page?: number; size?: number } = {}) => {
-      const { page = 0, size = 20 } = params;
+  build.query<ReportResponse, { cursor?: string; limit?: number } | void>({
+    query: (params: { cursor?: string; limit?: number } = {}) => {
+      const { cursor, limit = 20 } = params;
+      let url = `${GetReportEndPoint}?limit=${limit}`;
+      if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
+
       return {
-        url: `${GetReportEndPoint}?page=${page}&size=${size}`,
+        url,
         method: "GET",
       };
     },
@@ -25,11 +28,10 @@ export default (build: ApiBuilder) =>
       try {
         const res = await queryFulfilled;
 
-        // console.log("report screen data ::::::: ", JSON.stringify(res));
-        const newData = res?.data?.content || [];
+        const newData = res?.data?.items || [];
         const currentData = getState()?.reports?.allReports || [];
 
-        if (arg.page > 0) {
+        if (arg?.cursor) {
           dispatch(setAllReports([...currentData, ...newData]));
         } else {
           dispatch(setAllReports(newData));

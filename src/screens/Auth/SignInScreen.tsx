@@ -18,6 +18,8 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../../navigation/types";
 import { LoginRequest } from "../../models/Auth";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 interface SignInScreenProps {
   navigation: NativeStackNavigationProp<RootStackParamList>;
 }
@@ -43,11 +45,8 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
     if (!email.trim()) {
       newErrors.email = t("validation.email_required");
       valid = false;
-    } else if (
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) &&
-      !/^\d{10,15}$/.test(email)
-    ) {
-      newErrors.email = t("validation.invalid_email_or_phone");
+    } else if (!EMAIL_REGEX.test(email)) {
+      newErrors.email = t("validation.email_invalid");
       valid = false;
     }
 
@@ -94,7 +93,7 @@ const SignInScreen: React.FC<SignInScreenProps> = ({ navigation }) => {
 
             <View style={styles.inputWrapper}>
               <AnimatedInput
-                label={t("email_or_phone")}
+                label={t("email")}
                 value={email}
                 onChangeText={(text: string) => {
                   setEmail(text);

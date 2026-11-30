@@ -46,7 +46,7 @@
 //           borderRadius: 60,
 //         }}
 //       >
-//         {status === "SUCCESS" ? (
+//         {status === "success" ? (
 //           <ReportFileIcon width={28} height={28} />
 //         ) : status === "PENDING" ? (
 //           <ReportFileYellowIcon width={28} height={28} />
@@ -183,9 +183,9 @@ const ReportTile: React.FC<Props> = ({
 
   const getBackgroundColor = () => {
     switch (status) {
-      case "SUCCESS":
+      case "success":
         return "rgba(36,117,252,0.1)";
-      case "PENDING":
+      case "inProgress":
         return "rgba(252, 248, 36, 0.33)";
       default:
         return "rgba(252, 36, 36, 0.34)";
@@ -202,9 +202,9 @@ const ReportTile: React.FC<Props> = ({
           borderRadius: 60,
         }}
       >
-        {status === "SUCCESS" ? (
+        {status === "success" ? (
           <ReportFileIcon width={28} height={28} />
-        ) : status === "PENDING" ? (
+        ) : status === "inProgress" ? (
           <ReportFileYellowIcon width={28} height={28} />
         ) : (
           <ReportFileRedIcon width={28} height={28} />
@@ -218,7 +218,7 @@ const ReportTile: React.FC<Props> = ({
       </View>
 
       {/* Menu Trigger */}
-      {status === "SUCCESS" ? (
+      {status === "success" ? (
         <Menu>
           <MenuTrigger>
             <Ionicons name="ellipsis-vertical" size={22} color={COLORS.black} />

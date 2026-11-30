@@ -8,7 +8,7 @@ import {
   SubmitExerciseAnswerResponse,
 } from "../../models/ExerciseAnswer";
 import { ExerciseResponse } from "../../models/ExerciseDetail";
-import { ExerciseItem } from "../../models/Exercises";
+import { GetExercisesResponse } from "../../models/Exercises";
 import { ExerciseStats } from "../../models/ExerciseStats";
 
 import type { RootState } from "../../store";
@@ -20,36 +20,36 @@ import { api, formHeader } from "../api";
 export const TasksApi = api.injectEndpoints({
   endpoints: (builder) => ({
     getAllExercise: builder.query<
-      { content: ExerciseItem[] }, // response type
+      GetExercisesResponse,
       {
-        page?: number;
-        size?: number;
+        cursor?: string;
+        limit?: number;
         query?: string;
-        status?: string;
+        feedbackStatus?: string;
         difficultyLevel?: string;
         exerciseType?: string;
-        categoryId?: number;
+        categoryId?: string;
       }
     >({
       query: ({
-        page = 0,
-        size = 20,
+        cursor,
+        limit = 20,
         query,
-        status,
+        feedbackStatus,
         difficultyLevel,
         exerciseType,
         categoryId,
       }) => {
-        let params = `?page=${page}&size=${size}&sort=id`;
+        let params = `?limit=${limit}`;
 
+        if (cursor) params += `&cursor=${encodeURIComponent(cursor)}`;
         if (query) params += `&query=${encodeURIComponent(query)}`;
-        if (status && status !== "all") params += `&statusEqual=${status}`;
-        if (difficultyLevel)
-          params += `&difficultyLevelEqual=${difficultyLevel}`;
-        if (exerciseType) params += `&exerciseTypeEqual=${exerciseType}`;
-        if (categoryId) params += `&categoryIdEqual=${categoryId}`;
-
-        console.log("params ::::::::: ", params);
+        if (feedbackStatus && feedbackStatus !== "all")
+          params += `&feedbackStatus=${feedbackStatus}`;
+        if (difficultyLevel) params += `&difficultyLevel=${difficultyLevel}`;
+        if (exerciseType) params += `&exerciseType=${exerciseType}`;
+        if (categoryId)
+          params += `&categoryId=${encodeURIComponent(categoryId)}`;
 
         return {
           url: `${ExerciseEndPoint}${params}`,
@@ -59,12 +59,11 @@ export const TasksApi = api.injectEndpoints({
       async onQueryStarted(arg, { dispatch, getState, queryFulfilled }) {
         try {
           const res = await queryFulfilled;
-          const newData = res?.data?.content || [];
+          const newData = res?.data?.items ?? [];
           const currentData =
             (getState() as RootState)?.tasks?.allExercise || [];
 
-          if (arg.page && arg.page > 0)
-            dispatch(setAllExercise([...currentData, ...newData]));
+          if (arg.cursor) dispatch(setAllExercise([...currentData, ...newData]));
           else dispatch(setAllExercise(newData));
 
           dispatch(setLoading(false));
@@ -74,7 +73,7 @@ export const TasksApi = api.injectEndpoints({
         }
       },
     }),
-    getExercise: builder.query<ExerciseResponse, { id: number }>({
+    getExercise: builder.query<ExerciseResponse, { id: string }>({
       query: (payload) => {
         return {
           url: `${SingleExerciseEndPoint}/${payload?.id}`,
@@ -83,14 +82,9 @@ export const TasksApi = api.injectEndpoints({
       },
       async onQueryStarted(arg, { dispatch, getState, queryFulfilled }) {
         try {
-          // dispatch(setLoading(true));
           const res = await queryFulfilled;
 
           console.log("exercise question :::::: ", JSON.stringify(res));
-
-          // setTimeout(() => {
-          //   dispatch(setLoading(false));
-          // }, 4000);
         } catch (error) {
           setTimeout(() => {
             dispatch(setLoading(false));
@@ -105,7 +99,7 @@ export const TasksApi = api.injectEndpoints({
     >({
       query: (payload) => {
         return {
-          url: `${SingleExerciseEndPoint}/${payload?.id}/answers`,
+          url: `${SingleExerciseEndPoint}/${payload?.id}/answer`,
           method: "put",
           body: payload?.data,
         };
@@ -123,7 +117,6 @@ export const TasksApi = api.injectEndpoints({
 
           console.log("error submit answer ::: ", JSON.stringify(e));
 
-          //   errorMessage(e?.error?.data?.message || e?.error?.error);
           showErrorToast("Something went wrong");
         }
       },
@@ -134,15 +127,12 @@ export const TasksApi = api.injectEndpoints({
       { from?: string; to?: string }
     >({
       query: (payload) => {
-        const from = payload.from ?? "";
-        const to = payload.to ?? "";
+        let params = "";
+        if (payload.from) params += `${params ? "&" : "?"}from=${payload.from}`;
+        if (payload.to) params += `${params ? "&" : "?"}to=${payload.to}`;
 
-        console.log(
-          "calenday from and to payload ",
-          `${userExerciseStatusEndPoint}?from=${from}&to=${to}`
-        );
         return {
-          url: `${userExerciseStatusEndPoint}?from=${from}&to=${to}`,
+          url: `${userExerciseStatusEndPoint}${params}`,
           method: "get",
         };
       },

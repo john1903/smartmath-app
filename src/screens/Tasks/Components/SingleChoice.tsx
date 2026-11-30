@@ -16,7 +16,7 @@ import ImageCarousel from "../../../components/ImageCarousel";
 
 interface Answer {
   answer: string;
-  feedbackStatus: "CORRECT" | "INCORRECT" | "PENDING";
+  feedbackStatus: "correct" | "incorrect" | "pending";
   solution?: string;
 }
 
@@ -73,10 +73,10 @@ const SingleChoice: React.FC<SingleChoiceProps> = ({
         const res = await submitExerciseAnswer(payload).unwrap();
         const feedback = res?.feedbackStatus as Answer["feedbackStatus"];
 
-        if (feedback === "INCORRECT") {
+        if (feedback === "incorrect") {
           setIsCorrect(false);
           showErrorToast(t("yourAnswerIsWrong"));
-        } else if (feedback === "CORRECT") {
+        } else if (feedback === "correct") {
           setIsCorrect(true);
           showSuccessToast(t("yourAnswerIsCorrect"));
         }
@@ -94,12 +94,12 @@ const SingleChoice: React.FC<SingleChoiceProps> = ({
 
   useEffect(() => {
     if (answer) {
-      if (answer.feedbackStatus === "CORRECT") {
+      if (answer.feedbackStatus === "correct") {
         setSelectedOption(answer.answer);
         setIsCorrect(true);
         setSubmitted(true);
         setLocked(true);
-      } else if (answer.feedbackStatus === "INCORRECT") {
+      } else if (answer.feedbackStatus === "incorrect") {
         setSelectedOption(answer.answer);
         setIsCorrect(false);
         setSubmitted(true);

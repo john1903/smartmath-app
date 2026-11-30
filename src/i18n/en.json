@@ -14,6 +14,7 @@
   "login": "Login",
   "login_subtitle": "Please login to continue!",
   "email_or_phone": "Email or Phone",
+  "email": "Email",
   "phone": "Phone",
   "password": "Password",
   "forgot_password": "Forgot Password?",
@@ -51,13 +52,11 @@
   "correct_answers": "Correct Answers",
   "status": {
     "solve": "Solve",
-    "CORRECT":"Correct",
-    "PENDING": "Pending",
-    "INCORRECT":"Not Correct",
-    "FAILED": "Failed",
-    "NOT_ENOUGH_TOKENS":"Not enough tokens",
-    "COMPLETED": "Completed",
-    "INCOMPLETE":"Not Complete"
+    "correct": "Correct",
+    "pending": "Pending",
+    "incorrect": "Not Correct",
+    "failed": "Failed",
+    "completed": "Completed"
   },
   "tasks": {
     "title": "Tasks",
@@ -65,15 +64,11 @@
   },
   "exerciseStatus": {
     "all": "All tasks",
-    "CORRECT":"Correct",
-    "PENDING": "Pending",
-    "INCORRECT":"Not Correct",
-    "FAILED": "Failed",
-    "NOT_ENOUGH_TOKENS":"Not enough tokens",
-    "COMPLETED": "Completed",
-    "INCOMPLETE":"Not Complete",
-    "notCompleted": "Not Completed",
-    "limitexceeded": "Limit Exceeded",
+    "correct": "Correct",
+    "pending": "Pending",
+    "incorrect": "Not Correct",
+    "failed": "Failed",
+    "completed": "Completed",
     "solve": "Solve"
   },
   "questions": {
@@ -96,11 +91,11 @@
     "easy": "Easy"
   },
   "taskType": {
-    "multiple_choice": "MCQs",
-    "true_false": "True/False",
+    "multipleChoice": "MCQs",
+    "trueFalse": "True/False",
     "matching": "Matching Pair",
-    "open_ended": "Open Ended",
-    "single_choice": "Single Choice"
+    "openEnded": "Open Ended",
+    "singleChoice": "Single Choice"
   },
   "actions": {
     "cancel": "Cancel",
@@ -132,7 +127,7 @@
   "save": "Save",
   "report": {
     "title": "Raports",
-    "item": "Report No. {{count}}"
+    "item": "Report No. {{id}}"
   },
   "retry": "Retry",
   "currentPassword": "Current Password",
@@ -182,7 +177,8 @@
     "email_invalid": "Invalid email format",
     "password_required": "Password is required",
     "password_min_length": "Password must be at least 8 characters",
-    "invalid_email_or_phone": "Email or Phone Number is invalid"
+    "invalid_email_or_phone": "Email or Phone Number is invalid",
+    "confirmation_code_required": "Verification code is required"
   },
   "requestMessages":{
     "user_created_successfully": "User created successfully!",
@@ -197,7 +193,11 @@
     "file_update_successfully":"File update successfully!",
     "user_update_successfully":"User updated successfully!",
     "successfully_retrived_token_usage": "Successfully retrieved token usage",
-    "token_usage_data_not_found":"Token usage data not found for the user"
+    "token_usage_data_not_found":"Token usage data not found for the user",
+    "user_not_confirmed": "Please confirm your account first",
+    "invalid_confirmation_code": "Invalid or expired code",
+    "account_confirmed_successfully": "Account confirmed successfully!",
+    "code_resent_successfully": "A new code has been sent to your email"
   },
   "download": "Download",
   "generationStarted": "Report generation is in Progress",
@@ -238,5 +238,9 @@
   "pending": "Pending",
   "failed": "Failed",
   "inprogress": "In Progress",
-  "confirm": "Confirm"
+  "confirm": "Confirm",
+  "confirmAccount": "Confirm your account",
+  "confirmAccountSubtitle": "We sent a verification code to {{email}}",
+  "confirmationCode": "Verification code",
+  "resendCode": "Resend code"
 }

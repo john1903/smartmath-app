@@ -29,23 +29,20 @@ import { ExerciseItem } from "../../models/Exercises";
 
 const STATUS_KEYS = [
   "all",
-  "CORRECT",
-  "PENDING",
-  "INCORRECT",
-  "FAILED",
-  "NOT_ENOUGH_TOKENS",
-  "COMPLETED",
-  "INCOMPLETE",
+  "correct",
+  "pending",
+  "incorrect",
+  "failed",
+  "completed",
 ] as const;
 
 const PAGE_SIZE = 20;
 type StatusKey = (typeof STATUS_KEYS)[number];
 
 interface FilterValues {
-  status?: string;
   difficultyLevel?: string;
   exerciseType?: string;
-  categoryId?: number;
+  categoryId?: string;
 }
 
 const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
@@ -59,7 +56,7 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   const [searchText, setSearchText] = useState("");
   const [isFilterVisible, setIsFilterVisible] = useState(false);
   const [filters, setFilters] = useState<FilterValues>({});
-  const [page, setPage] = useState(0);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -70,21 +67,13 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     id: item.exercise?.id,
     title: item.exercise?.title || "",
     difficultyLevel: item.exercise?.difficultyLevel || "",
-    categoryId: item.exercise?.categoryId || 0,
     maxPoints: item.exercise?.maxPoints,
     exerciseType: item.exercise?.exerciseType || "",
-    status: item.status || null,
     answer: item.answer,
   }));
 
-  const mapStatus = (exerciseStatus: string) =>
-    STATUS_KEYS.includes(exerciseStatus as StatusKey) &&
-    exerciseStatus !== "all"
-      ? exerciseStatus
-      : "";
-
   const fetchExercises = async (
-    pageNum = 0,
+    nextCursor: string | undefined = undefined,
     isRefresh = false,
     customFilters = filters,
     customStatus = activeStatus,
@@ -92,16 +81,17 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
   ) => {
     try {
       const res = await getAllExercise({
-        page: pageNum,
-        size: PAGE_SIZE,
+        cursor: nextCursor,
+        limit: PAGE_SIZE,
         query: search.trim(),
-        status: customStatus === "all" ? "" : mapStatus(customStatus) || "",
-        difficultyLevel: customFilters.difficultyLevel || "",
-        exerciseType: customFilters.exerciseType || "",
-        categoryId: customFilters.categoryId || 0,
+        feedbackStatus: customStatus === "all" ? undefined : customStatus,
+        difficultyLevel: customFilters.difficultyLevel || undefined,
+        exerciseType: customFilters.exerciseType || undefined,
+        categoryId: customFilters.categoryId || undefined,
       }).unwrap();
 
-      if (!res?.content?.length) setHasMore(false);
+      setCursor(res?.nextCursor);
+      setHasMore(!!res?.nextCursor);
     } catch (err) {
       console.log("Fetch error", err);
     } finally {
@@ -116,10 +106,10 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
       setFilters({});
       setActiveStatus("all");
       setSearchText("");
-      setPage(0);
+      setCursor(undefined);
       setHasMore(true);
 
-      fetchExercises(0);
+      fetchExercises(undefined);
       getCategories();
 
       return () => {
@@ -132,40 +122,35 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
-    setPage(0);
+    setCursor(undefined);
     setHasMore(true);
-    fetchExercises(0, true);
+    fetchExercises(undefined, true);
     getCategories();
   }, [filters, searchText, activeStatus]);
 
   const loadMore = async () => {
     if (!isFetching && hasMore) {
-      const nextPage = page + 1;
-      setPage(nextPage);
-      fetchExercises(nextPage);
+      fetchExercises(cursor);
     }
   };
 
-  const handleApplyFilters = (
-    newFilters: FilterValues & { exerciseStatus?: StatusKey }
-  ) => {
-    setPage(0);
+  const handleApplyFilters = (newFilters: FilterValues) => {
+    setCursor(undefined);
     setHasMore(true);
     setIsFilterVisible(false);
 
     setFilters({
-      status: newFilters?.status || "",
-      difficultyLevel: newFilters?.difficultyLevel || "",
-      exerciseType: newFilters?.exerciseType || "",
-      categoryId: newFilters?.categoryId || 0,
+      difficultyLevel: newFilters?.difficultyLevel || undefined,
+      exerciseType: newFilters?.exerciseType || undefined,
+      categoryId: newFilters?.categoryId || undefined,
     });
   };
 
   const handleStatusChange = (statusKey: StatusKey) => {
     setActiveStatus(statusKey);
-    setPage(0);
+    setCursor(undefined);
     setHasMore(true);
-    fetchExercises(0, false, filters, statusKey);
+    fetchExercises(undefined, false, filters, statusKey);
   };
 
   const handleSearchChange = useCallback((text: string) => {
@@ -174,7 +159,7 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
 
   useEffect(() => {
     const delay = setTimeout(() => {
-      fetchExercises(0, false, filters, activeStatus, searchText);
+      fetchExercises(undefined, false, filters, activeStatus, searchText);
     }, 400);
     return () => clearTimeout(delay);
   }, [searchText, activeStatus, filters]);
@@ -229,7 +214,7 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
               onPress={() =>
                 navigation.navigate("TaskDetail", { exerciseId: item?.id })
               }
-              disable={item?.answer?.feedbackStatus === "PENDING"}
+              disable={item?.answer?.feedbackStatus === "pending"}
             />
           )}
           onEndReached={loadMore}

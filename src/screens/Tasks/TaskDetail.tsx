@@ -42,7 +42,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ navigation, route }) => {
     if (!q?.exercise) return null;
 
     switch (q.exercise.exerciseType) {
-      case "MULTIPLE_CHOICE":
+      case "multipleChoice":
         return (
           <MultipleChoice
             question={q.exercise}
@@ -50,7 +50,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ navigation, route }) => {
             answer={q.answer}
           />
         );
-      case "TRUE_FALSE":
+      case "trueFalse":
         return (
           <TrueFalse
             question={q.exercise}
@@ -58,7 +58,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ navigation, route }) => {
             answer={q.answer}
           />
         );
-      case "SINGLE_CHOICE":
+      case "singleChoice":
         return (
           <SingleChoice
             question={q.exercise}
@@ -66,7 +66,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ navigation, route }) => {
             answer={q.answer}
           />
         );
-      case "OPEN_ENDED":
+      case "openEnded":
         return (
           <OpenEnded
             question={q.exercise}
@@ -75,7 +75,7 @@ const TaskDetail: React.FC<TaskDetailProps> = ({ navigation, route }) => {
             answerData={q.answer}
           />
         );
-      case "MATCHING":
+      case "matching":
         return (
           <Matching
             question={q.exercise}

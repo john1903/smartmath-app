@@ -1,17 +1,13 @@
-export const userRegisterEndPoint = "auth/register";
-export const userLoginEndPoint = "auth/login/credentials";
-
 export const userDetailEndPoint = "users/me";
-export const userFileEndPoint = "users/me/files";
+export const uploadsEndPoint = "uploads";
 
-// Get all recommended exercises
-export const recommendedExerciseEndPoint = "users/me/exercises/recommendations";
+export const recommendedExerciseEndPoint = "me/recommendations";
 
-export const ExerciseEndPoint = "users/me/exercises";
-export const SingleExerciseEndPoint = "users/me/exercises";
-export const userExerciseStatusEndPoint = "users/me/exercises/answers/stats";
+export const ExerciseEndPoint = "me/exercises";
+export const SingleExerciseEndPoint = "me/exercises";
+export const userExerciseStatusEndPoint = "me/answers/stats";
 
-export const GetReportEndPoint = "users/me/reports";
+export const GetReportEndPoint = "me/reports";
 
-export const GetPromptsEndPoint = "users/me/prompts/usage";
-export const GetCategoriesEndPoint = "categories";
+export const GetTokenUsageEndPoint = "me/token-usage";
+export const GetCategoriesEndPoint = "static/categories";

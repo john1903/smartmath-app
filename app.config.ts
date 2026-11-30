@@ -108,6 +108,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   plugins: ["expo-font", "expo-asset", "expo-localization"],
   extra: {
     API_URL: process.env.API_URL,
+    COGNITO_USER_POOL_ID: process.env.COGNITO_USER_POOL_ID,
+    COGNITO_USER_POOL_CLIENT_ID: process.env.COGNITO_USER_POOL_CLIENT_ID,
     eas: {
       projectId: "f61905c9-ee9f-4931-bbae-bb6102a51c66",
     },

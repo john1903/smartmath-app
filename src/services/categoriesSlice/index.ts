@@ -10,22 +10,19 @@ import { api } from "../api";
 
 export const CategoriesApi = api.injectEndpoints({
   endpoints: (builder) => ({
+    // limit=100 is the API's max page size. Categories are a small, fixed
+    // taxonomy, so a single page is expected to cover all of them.
     getCategories: builder.query<GetCategoriesResponse, void>({
-      query: () => {
-        let params = `?page=0&size=500&sort=asc`;
-        return {
-          url: `${GetCategoriesEndPoint}${params}`,
-          method: "get",
-        };
-      },
+      query: () => ({
+        url: `${GetCategoriesEndPoint}?limit=100`,
+        method: "get",
+      }),
 
       async onQueryStarted(arg, { dispatch, getState, queryFulfilled }: any) {
         try {
           const res = await queryFulfilled;
 
-          // console.log(" categories res :::::::>>>>  ", JSON.stringify(res));
-
-          dispatch(setAllCategories(res?.data?.content));
+          dispatch(setAllCategories(res?.data?.items ?? []));
 
           setTimeout(() => {
             dispatch(setLoading(false));

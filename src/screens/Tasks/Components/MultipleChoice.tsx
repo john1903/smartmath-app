@@ -52,8 +52,8 @@ const MultipleChoice: React.FC<MultipleChoiceProps> = ({
       setSelectedOptions(answer.answer);
       setSubmitted(true);
 
-      if (answer.feedbackStatus === "CORRECT") setIsCorrect(true);
-      else if (answer.feedbackStatus === "INCORRECT") setIsCorrect(false);
+      if (answer.feedbackStatus === "correct") setIsCorrect(true);
+      else if (answer.feedbackStatus === "incorrect") setIsCorrect(false);
     }
   }, [answer]);
 
@@ -91,10 +91,10 @@ const MultipleChoice: React.FC<MultipleChoiceProps> = ({
         const res = await submitExerciseAnswer(payload).unwrap();
         const feedback = res?.feedbackStatus;
 
-        if (feedback === "INCORRECT") {
+        if (feedback === "incorrect") {
           setIsCorrect(false);
           showErrorToast(t("yourAnswerIsWrong"));
-        } else if (feedback === "CORRECT") {
+        } else if (feedback === "correct") {
           setIsCorrect(true);
           showSuccessToast(t("yourAnswerIsCorrect"));
         }

@@ -1,36 +1,20 @@
-export interface ReportFile {
-  id: number;
-  fileName: string;
-  uri: string;
-  mimeType: string;
-}
+import { FileRef, Id, Page } from "./common";
+
+export type ReportStatus = "success" | "failed" | "inProgress";
 
 export interface Report {
-  id: number;
-  status: "SUCCESS" | "FAILED" | "PENDING" | "IN_PROGRESS" | string;
-  reportFile?: ReportFile | null;
-  createdAt?: string;
+  id: Id;
+  status: ReportStatus;
+  file?: FileRef;
+  createdAt: string;
 }
 
-export interface PageInfo {
-  size: number;
-  number: number;
-  totalElements: number;
-  totalPages: number;
-}
-
-export interface ReportResponse {
-  content: Report[];
-  page: PageInfo;
-}
+export type ReportResponse = Page<Report>;
 
 export interface GenerateReportPayload {
   from: string;
   to: string;
 }
 
-// Response model (API returns HTTP 202 Accepted)
-export interface GenerateReportResponse {
-  status: number;
-  message?: string;
-}
+// 202 Accepted, no body — poll GET /me/reports for completion
+export type GenerateReportResponse = void;

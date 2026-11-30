@@ -23,12 +23,12 @@ interface FilterBottomSheetProps {
   onApply: (filters: {
     difficultyLevel?: string;
     exerciseType?: string;
-    categoryId?: number;
+    categoryId?: string;
   }) => void;
   currentFilters?: {
     difficultyLevel?: string;
     exerciseType?: string;
-    categoryId?: number;
+    categoryId?: string;
   };
 }
 
@@ -43,24 +43,24 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
   const { allCategories } = useSelector((state: any) => state?.categories);
 
   const OPTIONS = {
-    difficultyLevel: ["EASY", "MEDIUM", "HARD"],
+    difficultyLevel: ["easy", "medium", "hard"],
     exerciseType: [
-      "MULTIPLE_CHOICE",
-      "TRUE_FALSE",
-      "MATCHING",
-      "OPEN_ENDED",
-      "SINGLE_CHOICE",
+      "multipleChoice",
+      "trueFalse",
+      "matching",
+      "openEnded",
+      "singleChoice",
     ],
   };
 
-  const [selectedCategory, setSelectedCategory] = useState<number>(0);
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("");
   const [selectedTaskType, setSelectedTaskType] = useState<string>("");
 
   useEffect(() => {
     if (isVisible) {
       // ✅ When opening modal, show currently applied filters
-      setSelectedCategory(currentFilters?.categoryId || 0);
+      setSelectedCategory(currentFilters?.categoryId || "");
       setSelectedDifficulty(currentFilters?.difficultyLevel || "");
       setSelectedTaskType(currentFilters?.exerciseType || "");
     }
@@ -78,10 +78,10 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
   const handleCancel = () => {
     setSelectedDifficulty("");
     setSelectedTaskType("");
-    setSelectedCategory(0);
+    setSelectedCategory("");
 
     onApply({
-      categoryId: 0,
+      categoryId: "",
       difficultyLevel: "",
       exerciseType: "",
     });
@@ -227,7 +227,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
                   active={item?.id === selectedCategory}
                   onPress={() =>
                     setSelectedCategory(
-                      item?.id === selectedCategory ? 0 : item?.id
+                      item?.id === selectedCategory ? "" : item?.id
                     )
                   }
                   textStyle={{ fontSize: FONTSIZE.size12 }}
@@ -253,7 +253,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
             {OPTIONS.difficultyLevel.map((item) => (
               <CategoryButton
                 key={item}
-                label={t(`difficulty.${item.toLowerCase()}`)}
+                label={t(`difficulty.${item}`)}
                 active={item === selectedDifficulty}
                 onPress={() =>
                   setSelectedDifficulty(item === selectedDifficulty ? "" : item)
@@ -270,7 +270,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
             {OPTIONS.exerciseType.map((item) => (
               <CategoryButton
                 key={item}
-                label={t(`taskType.${item.toLowerCase()}`)}
+                label={t(`taskType.${item}`)}
                 active={item === selectedTaskType}
                 onPress={() =>
                   setSelectedTaskType(item === selectedTaskType ? "" : item)

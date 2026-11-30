@@ -6,27 +6,28 @@ import {
   fetchBaseQuery,
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
+import { fetchAuthSession } from "aws-amplify/auth";
 import { BASE_URL } from "../config";
 import { logoutUser } from "../utils/logout";
-import { setToken, setRefreshToken } from "../store/auth";
-import type { RootState } from "../store";
 
 // Base query
 const baseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
 
-  prepareHeaders: (headers: any, { getState }: any) => {
-    const { auth } = getState() as any;
-
+  prepareHeaders: async (headers: any, { getState }: any) => {
     const lang = getState()?.lang?.language;
-
     headers.set("Accept-Language", lang);
 
-    if (auth?.token) {
-      headers.set("Authorization", `Bearer ${auth?.token}`);
+    // Amplify auto-refreshes the access token here if it's near expiry, so
+    // this is always a valid token — no manual refresh dance needed.
+    const session = await fetchAuthSession();
+    const token = session.tokens?.accessToken?.toString();
+    if (token) {
+      headers.set("Authorization", `Bearer ${token}`);
     }
+
     headers.set("Accept", "application/json");
-    if (!headers?.map) {
+    if (!headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
     return headers;
@@ -39,52 +40,16 @@ const baseQueryWithInterceptor: BaseQueryFn<
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  let result = await baseQuery(args, api, extraOptions);
-  const { dispatch, getState } = api;
+  const result = await baseQuery(args, api, extraOptions);
+  const { dispatch } = api;
 
+  // A 401/410 here means Cognito genuinely rejected the (already fresh)
+  // access token — e.g. the user was disabled or signed out elsewhere.
   if (
     result?.error &&
     (result.error.status === 401 || result.error.status === 410)
   ) {
-    try {
-      // 1. Get refresh token directly from Redux
-      const state = getState() as RootState;
-      const refreshToken = state.auth.refreshToken;
-
-      console.log("refreshToken ::::::::::::::::", refreshToken);
-
-      if (refreshToken) {
-        // 2. Call refresh API
-        const refreshResult: any = await baseQuery(
-          {
-            url: "/auth/refresh",
-            method: "POST",
-            body: { refreshToken },
-          },
-          api,
-          extraOptions
-        );
-
-        console.log("refresh result ::::::::::::::: ", refreshResult);
-        if (refreshResult?.data?.token && refreshResult?.data?.refreshToken) {
-          const newAccessToken = refreshResult.data.token;
-          const newRefreshToken = refreshResult.data.refreshToken;
-
-          // 3. Update Redux state
-          dispatch(setToken(newAccessToken));
-          dispatch(setRefreshToken(newRefreshToken));
-
-          // 4. Retry the original request
-          result = await baseQuery(args, api, extraOptions);
-        } else {
-          await logoutUser(dispatch);
-        }
-      } else {
-        await logoutUser(dispatch);
-      }
-    } catch (err) {
-      await logoutUser(dispatch);
-    }
+    await logoutUser(dispatch);
   }
 
   return result;

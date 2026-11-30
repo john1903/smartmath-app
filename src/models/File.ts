@@ -1,12 +1,9 @@
-export interface UploadFileRequest {
-  file: Blob | File | any;
-  category: string;
-}
+import { FileRef } from "./common";
+
+export type FileCategory = "user" | "answer" | "report" | "exercise";
 
 export interface UploadFilePayload {
   data: FormData;
 }
 
-export interface UploadFileResponse {
-  id: number;
-}
+export type UploadFileResponse = FileRef;

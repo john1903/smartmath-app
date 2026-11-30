@@ -15,15 +15,14 @@ import { useTranslation } from "react-i18next";
 import FONTSIZE from "../../theme/fontsSize";
 import FONTS from "../../theme/fonts";
 import CustomButton from "../../components/CustomButton";
-import { useUpdateUserMutation } from "../../services/authSlice";
 import { setLoading } from "../../store/loading";
 import { useDispatch } from "react-redux";
-import { UpdateUserPayload } from "../../models/Auth";
+import { updatePassword } from "aws-amplify/auth";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 const ChangepasswordScreen = ({ navigation }: any) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const [updateUser, { isLoading }] = useUpdateUserMutation();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -63,17 +62,21 @@ const ChangepasswordScreen = ({ navigation }: any) => {
       dispatch(setLoading(true));
 
       try {
-        let obj: UpdateUserPayload = {
-          data: {
-            password: newPassword,
-          },
-        };
-        console.log("user password update ", obj);
-
-        await updateUser(obj).unwrap();
-        // maybe show success toast or navigate back
-      } catch (err) {
+        // Password change goes straight through Cognito, not /users/me —
+        // email/password are managed by the User pool, not the API.
+        await updatePassword({
+          oldPassword: currentPassword,
+          newPassword,
+        });
+        showSuccessToast(t("congratulations"), t("requestMessages.user_update_successfully"));
+        navigation.goBack();
+      } catch (err: any) {
         console.log("Update failed", JSON.stringify(err));
+        if (err?.name === "NotAuthorizedException") {
+          showErrorToast(t("sorry"), t("requestMessages.invalid_credentials"));
+        } else {
+          showErrorToast(t("sorry"), t("requestMessages.something_went_wrong"));
+        }
       } finally {
         dispatch(setLoading(false));
       }

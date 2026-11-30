@@ -64,7 +64,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
 
   const { allReports } = useSelector((state: RootState) => state.reports);
 
-  const [page, setPage] = useState(0);
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [hasMore, setHasMore] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
 
@@ -100,18 +100,22 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
     return `${dd}-${mm}-${yyyy}`;
   };
 
-  const fetchReports = async (pageNumber = 0, isRefreshing = false) => {
+  const fetchReports = async (
+    nextCursor?: string,
+    isRefreshing = false
+  ) => {
     try {
-      const res = await getAllReports({ page: pageNumber, size: 20 }).unwrap();
-      const content: Report[] = res?.content || [];
+      const res = await getAllReports({ cursor: nextCursor, limit: 20 }).unwrap();
+      const items: Report[] = res?.items || [];
 
-      if (isRefreshing || pageNumber === 0) {
-        dispatch(setAllReports(content));
+      if (isRefreshing || !nextCursor) {
+        dispatch(setAllReports(items));
       } else {
-        dispatch(setAllReports([...allReports, ...content]));
+        dispatch(setAllReports([...allReports, ...items]));
       }
 
-      setHasMore(content.length === 20);
+      setCursor(res?.nextCursor);
+      setHasMore(!!res?.nextCursor);
     } catch (err) {
       console.log("Error fetching reports", err);
     } finally {
@@ -122,8 +126,8 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
   const fetchTokens = async () => {
     try {
       const res = await getPrompts().unwrap();
-      if (res?.usage !== undefined && res?.limit !== undefined) {
-        const available = res.limit - res.usage;
+      if (res?.tokensUsed !== undefined && res?.tokensLimit !== undefined) {
+        const available = res.tokensLimit - res.tokensUsed;
         setAppToken(available >= 0 ? available : 0);
       }
     } catch (err) {
@@ -151,7 +155,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
       await generateReport({ data: payload });
       setFromDate(null);
       setToDate(null);
-      await fetchReports(0, true);
+      await fetchReports(undefined, true);
       await fetchTokens();
       showSuccessToast(t("generationStarted"));
     } catch (err) {
@@ -163,8 +167,8 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
 
   const handleOptionSelect = (val: string, report: Report) => {
     if (val === "View") {
-      if (report?.reportFile?.uri) {
-        Linking.openURL(report.reportFile.uri);
+      if (report?.file?.uri) {
+        Linking.openURL(report.file.uri);
       } else {
         showErrorToast("No file available");
       }
@@ -180,7 +184,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
     useCallback(() => {
       (async () => {
         dispatch(setLoading(true));
-        await fetchReports(0, true);
+        await fetchReports(undefined, true);
         await fetchTokens();
         dispatch(setLoading(false));
       })();
@@ -189,18 +193,15 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await fetchReports(0, true);
+    await fetchReports(undefined, true);
     await fetchTokens();
     setRefreshing(false);
-    setPage(0);
   }, []);
 
   const loadMore = async () => {
     if (isLoadingMore || !hasMore) return;
     setIsLoadingMore(true);
-    const nextPage = page + 1;
-    await fetchReports(nextPage, false);
-    setPage(nextPage);
+    await fetchReports(cursor, false);
     setIsLoadingMore(false);
   };
 
@@ -298,13 +299,11 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
             <ReportTile
               status={item.status}
               title={
-                item.status === "SUCCESS"
-                  ? `${t("report.item", { count: item.id })}`
-                  : item.status === "PENDING"
-                  ? `${t("pending")}`
-                  : item.status === "FAILED"
+                item.status === "success"
+                  ? `${t("report.item", { id: item.id })}`
+                  : item.status === "failed"
                   ? `${t("failed")}`
-                  : item.status === "IN_PROGRESS"
+                  : item.status === "inProgress"
                   ? `${t("inprogress")}`
                   : ""
               }

@@ -1,8 +1,9 @@
-import React, { FC } from "react";
+import React, { FC, useEffect, useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { useSelector } from "react-redux";
 import { StatusBar } from "expo-status-bar";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
+import { fetchAuthSession } from "aws-amplify/auth";
+import { Hub } from "aws-amplify/utils";
 
 import AuthStack from "./AuthStack";
 import MainTabs from "./MainTabs";
@@ -14,17 +15,38 @@ export type RootStackParamList = {
   Main: undefined;
 };
 
-// Define Redux state type (adjust to your actual store shape)
-interface RootState {
-  auth: {
-    token: string | null;
-  };
-}
-
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const RootNavigator: FC = () => {
-  const { token } = useSelector((state: RootState) => state.auth);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    const checkSession = async () => {
+      try {
+        const session = await fetchAuthSession();
+        setIsSignedIn(!!session.tokens?.accessToken);
+      } catch (err) {
+        console.log("Session restore error:", err);
+        setIsSignedIn(false);
+      } finally {
+        setCheckingSession(false);
+      }
+    };
+
+    checkSession();
+
+    const unsubscribe = Hub.listen("auth", ({ payload }) => {
+      if (payload.event === "signedIn") setIsSignedIn(true);
+      if (payload.event === "signedOut") setIsSignedIn(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  if (checkingSession) {
+    return <View style={{ flex: 1, backgroundColor: COLORS.background }} />;
+  }
 
   return (
     <>
@@ -33,7 +55,7 @@ const RootNavigator: FC = () => {
         backgroundColor={COLORS.primary}
       />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
-        {!token ? (
+        {!isSignedIn ? (
           <Stack.Screen name="Auth" component={AuthStack} />
         ) : (
           <Stack.Screen name="Main" component={MainTabs} />

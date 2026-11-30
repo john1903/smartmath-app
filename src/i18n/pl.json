@@ -14,6 +14,7 @@
   "login": "Zaloguj się",
   "login_subtitle": "Zaloguj się, aby kontynuować!",
   "email_or_phone": "E-mail lub telefon",
+  "email": "E-mail",
   "phone": "Telefon",
   "password": "Hasło",
   "forgot_password": "Zapomniałeś hasła?",
@@ -51,13 +52,11 @@
   "correct_answers": "Poprawne odpowiedzi",
   "status": {
     "solve": "Rozwiąż",
-    "CORRECT": "Poprawne",
-    "PENDING": "W toku",
-    "INCORRECT": "Niepoprawne",
-    "FAILED": "Nieudane",
-    "NOT_ENOUGH_TOKENS": "Zbyt mało tokenów",
-    "COMPLETED": "Zakończone",
-    "INCOMPLETE": "Nie ukończone"
+    "correct": "Poprawne",
+    "pending": "W toku",
+    "incorrect": "Niepoprawne",
+    "failed": "Nieudane",
+    "completed": "Zakończone"
   },
   "tasks": {
     "title": "Zadania",
@@ -66,15 +65,11 @@
   "completed": "Ukończone",
   "exerciseStatus": {
     "all": "Wszystkie",
-    "CORRECT": "Poprawne",
-    "PENDING": "W toku",
-    "INCORRECT": "Niepoprawne",
-    "FAILED": "Nieudane",
-    "NOT_ENOUGH_TOKENS": "Za mało tokenów",
-    "COMPLETED": "Zakończone",
-    "INCOMPLETE": "Nie ukończone",
-    "notCompleted": "Nie ukończone",
-    "limitexceeded": "Przekroczono limit",
+    "correct": "Poprawne",
+    "pending": "W toku",
+    "incorrect": "Niepoprawne",
+    "failed": "Nieudane",
+    "completed": "Zakończone",
     "solve": "Rozwiąż"
   },
   "questions": {
@@ -97,11 +92,11 @@
     "easy": "Łatwe"
   },
   "taskType": {
-    "multiple_choice": "Wielokrotnego wyboru",
-    "true_false": "Prawda/Fałsz",
+    "multipleChoice": "Wielokrotnego wyboru",
+    "trueFalse": "Prawda/Fałsz",
     "matching": "Dopasowywanie",
-    "open_ended": "Otwarte",
-    "single_choice": "Zamknięte"
+    "openEnded": "Otwarte",
+    "singleChoice": "Zamknięte"
   },
   "actions": {
     "cancel": "Anuluj",
@@ -133,7 +128,7 @@
   "save": "Zapisz",
   "report": {
     "title": "Raporty",
-    "item": "Raport Nr {{count}}"
+    "item": "Raport Nr {{id}}"
   },
   "retry": "Spróbuj ponownie",
   "currentPassword": "Obecne hasło",
@@ -183,7 +178,8 @@
     "email_invalid": "Nieprawidłowy format e-mail",
     "password_required": "Hasło jest wymagane",
     "password_min_length": "Hasło musi mieć przynajmniej 8 znaków",
-    "invalid_email_or_phone": "Nieprawidłowy e-mail lub numer telefonu"
+    "invalid_email_or_phone": "Nieprawidłowy e-mail lub numer telefonu",
+    "confirmation_code_required": "Kod weryfikacyjny jest wymagany"
   },
   "requestMessages": {
     "user_created_successfully": "Użytkownik został pomyślnie utworzony!",
@@ -198,7 +194,11 @@
     "file_update_successfully": "Plik został pomyślnie zaktualizowany!",
     "user_update_successfully": "Użytkownik został pomyślnie zaktualizowany!",
     "successfully_retrived_token_usage": "Pomyślnie pobrano informacje o zużyciu tokenów",
-    "token_usage_data_not_found": "Nie znaleziono danych o zużyciu tokenów"
+    "token_usage_data_not_found": "Nie znaleziono danych o zużyciu tokenów",
+    "user_not_confirmed": "Najpierw potwierdź swoje konto",
+    "invalid_confirmation_code": "Nieprawidłowy lub wygasły kod",
+    "account_confirmed_successfully": "Konto zostało potwierdzone!",
+    "code_resent_successfully": "Nowy kod został wysłany na Twój e-mail"
   },
   "download": "Pobierz",
   "generationStarted": "Generowanie raportu w toku",
@@ -239,5 +239,9 @@
   "pending": "Oczekujące",
   "failed": "Niepowodzenie",
   "inprogress": "W toku",
-  "confirm": "Potwierdź"
+  "confirm": "Potwierdź",
+  "confirmAccount": "Potwierdź swoje konto",
+  "confirmAccountSubtitle": "Wysłaliśmy kod weryfikacyjny na adres {{email}}",
+  "confirmationCode": "Kod weryfikacyjny",
+  "resendCode": "Wyślij kod ponownie"
 }

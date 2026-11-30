@@ -1,16 +1,8 @@
+import { Id, Page } from "./common";
+
 export interface Category {
-  id: number;
+  id: Id;
   name: string;
 }
 
-export interface PageInfo {
-  size: number;
-  number: number;
-  totalElements: number;
-  totalPages: number;
-}
-
-export interface GetCategoriesResponse {
-  content: Category[];
-  page: PageInfo;
-}
+export type GetCategoriesResponse = Page<Category>;

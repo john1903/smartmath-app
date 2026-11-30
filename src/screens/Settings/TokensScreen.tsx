@@ -29,8 +29,8 @@ interface TokensScreenProps {
 }
 
 interface PromptUsageResponse {
-  usage: number;
-  limit: number;
+  tokensUsed: number;
+  tokensLimit: number;
 }
 
 interface TokenPlan {
@@ -53,8 +53,8 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
   const [plans, setPlans] = useState<TokenPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<TokenPlan | null>(null);
 
-  const usage = data?.usage ?? 0;
-  const limit = data?.limit ?? 1;
+  const usage = data?.tokensUsed ?? 0;
+  const limit = data?.tokensLimit ?? 1;
   const progress = Math.min(usage / limit, 1);
   const limitExceeded = usage >= limit;
 

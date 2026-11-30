@@ -1,4 +1,4 @@
 export interface GetPromptsResponse {
-  usage: number;
-  limit: number;
+  tokensUsed: number;
+  tokensLimit: number;
 }

@@ -42,10 +42,10 @@ const TrueFalse: React.FC<TrueFalseProps> = ({ question, onPress, answer }) => {
   useEffect(() => {
     if (answer) {
       if (answer.answer) setAnswers(answer.answer);
-      if (answer.feedbackStatus === "CORRECT") {
+      if (answer.feedbackStatus === "correct") {
         setIsCorrect(true);
         setSubmitted(true);
-      } else if (answer.feedbackStatus === "INCORRECT") {
+      } else if (answer.feedbackStatus === "incorrect") {
         setIsCorrect(false);
         setSubmitted(true);
       }
@@ -81,10 +81,10 @@ const TrueFalse: React.FC<TrueFalseProps> = ({ question, onPress, answer }) => {
       const res = await submitExerciseAnswer(payload);
       const feedback = (res as any)?.data?.feedbackStatus;
 
-      if (feedback === "INCORRECT") {
+      if (feedback === "incorrect") {
         setIsCorrect(false);
         showErrorToast(t("yourAnswerIsWrong"));
-      } else if (feedback === "CORRECT") {
+      } else if (feedback === "correct") {
         setIsCorrect(true);
         showSuccessToast(t("yourAnswerIsCorrect"));
       }

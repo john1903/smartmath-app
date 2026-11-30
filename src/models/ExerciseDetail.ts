@@ -1,69 +1,100 @@
-// src/models/exercise.ts
+import { FileRef, Id } from "./common";
+import { DifficultyLevel, ExerciseType, FeedbackStatus } from "./Exercises";
 
-// Core Exercise Types
-export type ExerciseType =
-  | "MULTIPLE_CHOICE"
-  | "TRUE_FALSE"
-  | "SINGLE_CHOICE"
-  | "OPEN_ENDED"
-  | "MATCHING";
-
-export interface Illustration {
-  uri: string;
-}
-
-// Exercise Base Interface
-export interface ExerciseBase {
-  id: number;
-  title: string;
-  description: string;
-  difficultyLevel: "EASY" | "MEDIUM" | "HARD";
-  maxPoints: number;
+// Student-facing exercise view (no solutions) — polymorphic by exerciseType.
+interface ExerciseViewBase {
+  id: Id;
   exerciseType: ExerciseType;
-  illustrations?: Illustration[] | null;
+  difficultyLevel: DifficultyLevel;
+  maxPoints: number;
+  title: string;
+  description: string; // may contain LaTeX between $...$ or $$...$$
+  illustrations?: FileRef[];
 }
 
-// Variants by Type
-export interface OpenEndedExercise extends ExerciseBase {
-  exerciseType: "OPEN_ENDED";
-}
-
-export interface MultipleChoiceExercise extends ExerciseBase {
-  exerciseType: "MULTIPLE_CHOICE";
-  options: Record<string, string>; // A, B, C, D
-}
-
-export interface SingleChoiceExercise extends ExerciseBase {
-  exerciseType: "SINGLE_CHOICE";
+export interface ExerciseViewSingleChoice extends ExerciseViewBase {
+  exerciseType: "singleChoice";
   options: Record<string, string>;
 }
 
-export interface TrueFalseExercise extends ExerciseBase {
-  exerciseType: "TRUE_FALSE";
+export interface ExerciseViewMultipleChoice extends ExerciseViewBase {
+  exerciseType: "multipleChoice";
+  options: Record<string, string>;
+}
+
+export interface ExerciseViewTrueFalse extends ExerciseViewBase {
+  exerciseType: "trueFalse";
   statements: Record<string, string>;
 }
 
-export interface MatchingExercise extends ExerciseBase {
-  exerciseType: "MATCHING";
+export interface ExerciseViewMatching extends ExerciseViewBase {
+  exerciseType: "matching";
   optionsRowFirst: Record<string, string>;
   optionsRowSecond: Record<string, string>;
 }
 
-// Union Type for all exercises
-export type Exercise =
-  | OpenEndedExercise
-  | MultipleChoiceExercise
-  | SingleChoiceExercise
-  | TrueFalseExercise
-  | MatchingExercise;
+export interface ExerciseViewOpenEnded extends ExerciseViewBase {
+  exerciseType: "openEnded";
+}
 
-// API Response
+export type ExerciseView =
+  | ExerciseViewSingleChoice
+  | ExerciseViewMultipleChoice
+  | ExerciseViewTrueFalse
+  | ExerciseViewMatching
+  | ExerciseViewOpenEnded;
+
+// Answer with feedback — polymorphic by exerciseType. Returned by GET /me/exercises/{id}
+// and by PUT /me/exercises/{id}/answer.
+interface AnswerBase {
+  id: Id;
+  exerciseId: Id;
+  exerciseType: ExerciseType;
+  feedbackStatus: FeedbackStatus;
+  points: number;
+  submittedAt: string;
+  completionTime: string; // ISO 8601 duration, e.g. "PT1M30S"
+}
+
+export interface AnswerSingleChoice extends AnswerBase {
+  exerciseType: "singleChoice";
+  answer: string;
+  solution: string;
+}
+
+export interface AnswerMultipleChoice extends AnswerBase {
+  exerciseType: "multipleChoice";
+  answer: string[];
+  solution: string[];
+}
+
+export interface AnswerTrueFalse extends AnswerBase {
+  exerciseType: "trueFalse";
+  answer: Record<string, boolean>;
+  solution: Record<string, boolean>;
+}
+
+export interface AnswerMatching extends AnswerBase {
+  exerciseType: "matching";
+  answer: Record<string, number>;
+  solution: Record<string, number>;
+}
+
+export interface AnswerOpenEnded extends AnswerBase {
+  exerciseType: "openEnded";
+  answerFileIds: Id[];
+  feedback?: string; // AI-generated, may contain LaTeX
+  solution?: string;
+}
+
+export type Answer =
+  | AnswerSingleChoice
+  | AnswerMultipleChoice
+  | AnswerTrueFalse
+  | AnswerMatching
+  | AnswerOpenEnded;
+
 export interface ExerciseResponse {
-  exercise: Exercise;
-  answer?: {
-    feedbackStatus?: string;
-    answerText?: string;
-    [key: string]: any;
-  } | null;
-  recommendation?: any;
+  exercise: ExerciseView;
+  answer?: Answer;
 }

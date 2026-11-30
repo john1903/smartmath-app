@@ -187,15 +187,15 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
       : allRecommendedExercise.filter((q) => {
           switch (activeCategory) {
             case "mcqs":
-              return q.exerciseType === "MULTIPLE_CHOICE";
+              return q.exerciseType === "multipleChoice";
             case "open_ended":
-              return q.exerciseType === "OPEN_ENDED";
+              return q.exerciseType === "openEnded";
             case "single_choice":
-              return q.exerciseType === "SINGLE_CHOICE";
+              return q.exerciseType === "singleChoice";
             case "true_false":
-              return q.exerciseType === "TRUE_FALSE";
+              return q.exerciseType === "trueFalse";
             case "matching":
-              return q.exerciseType === "MATCHING";
+              return q.exerciseType === "matching";
             default:
               return true;
           }

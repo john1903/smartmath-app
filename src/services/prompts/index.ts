@@ -1,4 +1,4 @@
-import { GetPromptsEndPoint } from "../../config/endPoints";
+import { GetTokenUsageEndPoint } from "../../config/endPoints";
 import i18n from "../../i18n/i18n";
 import { GetPromptsResponse } from "../../models/Prompts";
 
@@ -12,7 +12,7 @@ export const PromptsApi = api.injectEndpoints({
     getPrompts: builder.query<GetPromptsResponse, void>({
       query: () => {
         return {
-          url: GetPromptsEndPoint,
+          url: GetTokenUsageEndPoint,
           method: "get",
         };
       },

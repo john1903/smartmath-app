@@ -31,8 +31,6 @@ const EditProfileScreen = ({ navigation }: any) => {
 
   const [FName, setFName] = useState(user?.firstName || "");
   const [LName, setLName] = useState(user?.lastName || "");
-  const [email, setEmail] = useState(user?.email || "");
-  const [phone, setPhone] = useState(user?.phone || "");
   const [userAvatar, setUserAvatar] = useState(user?.avatar?.uri || "");
 
   const [errors, setErrors] = useState<any>({});
@@ -42,14 +40,6 @@ const EditProfileScreen = ({ navigation }: any) => {
 
     if (!FName.trim()) newErrors.FName = t("first_name_required");
     if (!LName.trim()) newErrors.LName = t("last_name_required");
-    if (!email.trim()) {
-      newErrors.email = t("email_required");
-    } else if (
-      !/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(email) &&
-      !/^\d{10,15}$/.test(email)
-    ) {
-      newErrors.email = t("invalid_email_or_phone");
-    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -65,13 +55,9 @@ const EditProfileScreen = ({ navigation }: any) => {
         data: {
           firstName: FName,
           lastName: LName,
-          email,
-          phone,
-          avatarFileId: user?.avatar?.id,
         },
       };
 
-      console.log("data of object user update ", obj);
       await updateUser(obj).unwrap();
     } catch (err) {
       console.log("Update failed", JSON.stringify(err));
@@ -138,26 +124,10 @@ const EditProfileScreen = ({ navigation }: any) => {
 
           <View style={styles.inputWrapper}>
             <AnimatedInput
-              label={t("email_or_phone")}
-              value={email}
-              onChangeText={(text: any) => {
-                setEmail(text);
-                setErrors((prev: any) => ({ ...prev, email: "" }));
-              }}
-            />
-            {errors.email ? (
-              <Text style={styles.errorText}>{errors.email}</Text>
-            ) : null}
-          </View>
-
-          <View style={styles.inputWrapper}>
-            <AnimatedInput
-              label={t("phone")}
-              value={phone}
-              onChangeText={(text: any) => {
-                setPhone(text);
-                setErrors((prev: any) => ({ ...prev, phone: "" }));
-              }}
+              label={t("email")}
+              value={user?.email || ""}
+              onChangeText={() => {}}
+              editable={false}
             />
           </View>
         </View>

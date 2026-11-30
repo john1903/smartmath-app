@@ -3,6 +3,7 @@ export type RootStackParamList = {
   SelectLanguage: undefined;
   SignIn: undefined;
   SignUp: undefined;
+  ConfirmSignUp: { email: string };
   Home: undefined;
 
   TasksTab: {

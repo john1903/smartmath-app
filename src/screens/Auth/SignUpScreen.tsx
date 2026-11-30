@@ -160,7 +160,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
                 {/* Email */}
                 <View style={styles.inputWrapper}>
                   <AnimatedInput
-                    label={t("email_or_phone")}
+                    label={t("email")}
                     value={email}
                     onChangeText={(text: string) => {
                       setEmail(text);

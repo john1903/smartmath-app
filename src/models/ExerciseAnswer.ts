@@ -1,54 +1,42 @@
-export type ExerciseType =
-  | "OPEN_ENDED"
-  | "MULTIPLE_CHOICE"
-  | "SINGLE_CHOICE"
-  | "TRUE_FALSE"
-  | "MATCHING";
+import { Id } from "./common";
+import { ExerciseType } from "./Exercises";
+import { Answer } from "./ExerciseDetail";
 
-// Base type
-interface BaseAnswerPayload {
+interface SubmitAnswerBase {
   exerciseType: ExerciseType;
   completionTime: string; // ISO 8601 duration like "PT2M30S"
 }
 
-export interface OpenEndedAnswerPayload extends BaseAnswerPayload {
-  exerciseType: "OPEN_ENDED";
-  answerFileIds: string[];
+export interface SubmitSingleChoiceAnswer extends SubmitAnswerBase {
+  exerciseType: "singleChoice";
+  answer: string; // option key, e.g. "B"
 }
 
-export interface MultipleChoiceAnswerPayload extends BaseAnswerPayload {
-  exerciseType: "MULTIPLE_CHOICE";
-  answer: string[]; // e.g. ["A", "C"]
+export interface SubmitMultipleChoiceAnswer extends SubmitAnswerBase {
+  exerciseType: "multipleChoice";
+  answer: string[]; // option keys, e.g. ["A", "C"]
 }
 
-export interface SingleChoiceAnswerPayload extends BaseAnswerPayload {
-  exerciseType: "SINGLE_CHOICE";
-  answer: string; // e.g. "B"
+export interface SubmitTrueFalseAnswer extends SubmitAnswerBase {
+  exerciseType: "trueFalse";
+  answer: Record<string, boolean>;
 }
 
-export interface TrueFalseAnswerPayload extends BaseAnswerPayload {
-  exerciseType: "TRUE_FALSE";
-  answer: Record<string, boolean>; // e.g. { "1": true, "2": false }
+export interface SubmitMatchingAnswer extends SubmitAnswerBase {
+  exerciseType: "matching";
+  answer: Record<string, number>;
 }
 
-// For matching exercises
-export interface MatchingAnswerPayload extends BaseAnswerPayload {
-  exerciseType: "MATCHING";
-  answer: Record<string, number>; // e.g. { "A": 1 }
-}
-export interface SubmitExerciseAnswerPayload {
-  exerciseType: ExerciseType;
-  completionTime: string;
-  answer?: string | string[] | Record<string, any>;
-  answerFileIds?: string[];
+export interface SubmitOpenEndedAnswer extends SubmitAnswerBase {
+  exerciseType: "openEnded";
+  answerFileIds: Id[];
 }
 
-export interface SubmitExerciseAnswerResponse {
-  id: number;
-  feedbackStatus: "CORRECT" | "INCORRECT" | "PARTIAL" | string;
-  score: number;
-  submissionDate: string;
-  answerType: string;
-  answer: string | Record<string, any>;
-  solution: string | Record<string, any>;
-}
+export type SubmitExerciseAnswerPayload =
+  | SubmitSingleChoiceAnswer
+  | SubmitMultipleChoiceAnswer
+  | SubmitTrueFalseAnswer
+  | SubmitMatchingAnswer
+  | SubmitOpenEndedAnswer;
+
+export type SubmitExerciseAnswerResponse = Answer;

@@ -1,10 +1,6 @@
-export interface RecommendedExerciseModel {
-  id: number;
-  title: string;
-  difficultyLevel: string;
-  maxPoints: number;
-  exerciseType: string;
-}
+import { ExerciseListItem } from "./Exercises";
+
+export type RecommendedExerciseModel = ExerciseListItem;
 
 export const mapRecommendedExerciseResponse = (
   data: any
@@ -12,10 +8,10 @@ export const mapRecommendedExerciseResponse = (
   if (!Array.isArray(data)) return [];
 
   return data.map((item) => ({
-    id: item?.id ?? 0,
+    id: item?.id ?? "",
     title: item?.title ?? "",
-    difficultyLevel: item?.difficultyLevel ?? "",
+    difficultyLevel: item?.difficultyLevel ?? "easy",
     maxPoints: item?.maxPoints ?? 0,
-    exerciseType: item?.exerciseType ?? "",
+    exerciseType: item?.exerciseType ?? "openEnded",
   }));
 };

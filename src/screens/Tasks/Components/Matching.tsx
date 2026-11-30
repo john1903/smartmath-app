@@ -40,7 +40,7 @@ const Matching: React.FC<MatchingProps> = ({ question, onPress, answer }) => {
       setSelectedFirst(firstKey);
       setSelectedSecond(String(secondVal));
       setSubmitted(true);
-      setIsCorrect(answer.feedbackStatus === "CORRECT");
+      setIsCorrect(answer.feedbackStatus === "correct");
     } else {
       startTimer();
     }
@@ -53,7 +53,7 @@ const Matching: React.FC<MatchingProps> = ({ question, onPress, answer }) => {
       data: {
         exerciseType: question?.exerciseType,
         completionTime: duration,
-        answer: { [selectedFirst as string]: selectedSecond },
+        answer: { [selectedFirst as string]: Number(selectedSecond) },
       },
     };
 
@@ -61,10 +61,10 @@ const Matching: React.FC<MatchingProps> = ({ question, onPress, answer }) => {
     submitExerciseAnswer(payload)
       .then((res: any) => {
         const feedback = res?.data?.feedbackStatus;
-        if (feedback === "INCORRECT") {
+        if (feedback === "incorrect") {
           setIsCorrect(false);
           showErrorToast(t("yourAnswerIsWrong"));
-        } else if (feedback === "CORRECT") {
+        } else if (feedback === "correct") {
           setIsCorrect(true);
           showSuccessToast(t("yourAnswerIsCorrect"));
         }
