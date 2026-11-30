@@ -50,6 +50,8 @@ declare module "react-native-mathjax" {
     html: string;
     style?: StyleProp<ViewStyle>;
     mathJaxOptions?: Record<string, any>;
+    onLoadStart?: () => void;
+    onLoadEnd?: () => void;
   }
 
   export default class MathJax extends React.Component<MathJaxProps> {}

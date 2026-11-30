@@ -83,7 +83,6 @@ const SelectLanguage = ({ navigation }: any) => {
           <SearchBar
             onSearch={handleSearch}
             showFilter={false}
-            onFilter={{}}
             style={{ marginHorizontal: 0 }}
             placeholder={t("search")}
           />

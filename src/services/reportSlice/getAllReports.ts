@@ -1,11 +1,13 @@
 import { GetReportEndPoint } from "../../config/endPoints";
 import i18n from "../../i18n/i18n";
+import { ReportResponse } from "../../models/Report";
+import { ApiBuilder } from "../api";
 import { setLoading } from "../../store/loading";
 import { setAllReports } from "../../store/reports";
 import { showErrorToast } from "../../utils/toast";
 
-export default (build: any) =>
-  build.query({
+export default (build: ApiBuilder) =>
+  build.query<ReportResponse, { page?: number; size?: number } | void>({
     query: (params: { page?: number; size?: number } = {}) => {
       const { page = 0, size = 20 } = params;
       return {

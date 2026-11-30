@@ -56,7 +56,7 @@ interface FileItem {
   id: string | number;
   name: string;
   uri: string;
-  size?: string;
+  size?: number;
   type?: string;
 }
 
@@ -323,7 +323,6 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
 
                 const mimeType =
                   file.mimeType ||
-                  file.type ||
                   (file.uri?.endsWith(".pdf")
                     ? "application/pdf"
                     : "image/jpeg");

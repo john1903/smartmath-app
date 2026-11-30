@@ -3,10 +3,11 @@ import {
   GenerateReportPayload,
   GenerateReportResponse,
 } from "../../models/Report";
+import { ApiBuilder } from "../api";
 import { setLoading } from "../../store/loading";
 import { showErrorToast } from "../../utils/toast";
 
-export default (build: any) =>
+export default (build: ApiBuilder) =>
   build.mutation<GenerateReportResponse, { data: GenerateReportPayload }>({
     query: (payload) => ({
       url: GetReportEndPoint,

@@ -76,7 +76,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   userInterfaceStyle: "automatic",
   newArchEnabled: true,
   assetBundlePatterns: ["**/*"],
-  assets: ["./assets/fonts/"], // 👈 includes custom fonts
   splash: {
     image: "./assets/splash-icon.png",
     resizeMode: "contain",

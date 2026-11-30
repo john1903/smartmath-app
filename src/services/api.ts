@@ -1,5 +1,6 @@
 import {
   BaseQueryFn,
+  EndpointBuilder,
   FetchArgs,
   createApi,
   fetchBaseQuery,
@@ -99,3 +100,9 @@ export const api = createApi({
   tagTypes: ["reports", "submitAnswer"],
   endpoints: (builder) => ({}),
 });
+
+export type ApiBuilder = EndpointBuilder<
+  typeof baseQueryWithInterceptor,
+  "reports" | "submitAnswer",
+  "api"
+>;

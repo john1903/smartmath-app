@@ -11,6 +11,7 @@ import { ExerciseResponse } from "../../models/ExerciseDetail";
 import { ExerciseItem } from "../../models/Exercises";
 import { ExerciseStats } from "../../models/ExerciseStats";
 
+import type { RootState } from "../../store";
 import { setLoading } from "../../store/loading";
 import { setAllExercise } from "../../store/tasks";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
@@ -59,7 +60,8 @@ export const TasksApi = api.injectEndpoints({
         try {
           const res = await queryFulfilled;
           const newData = res?.data?.content || [];
-          const currentData = getState()?.tasks?.allExercise || [];
+          const currentData =
+            (getState() as RootState)?.tasks?.allExercise || [];
 
           if (arg.page && arg.page > 0)
             dispatch(setAllExercise([...currentData, ...newData]));
