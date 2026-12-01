@@ -5,9 +5,10 @@ export type RecommendedExerciseModel = ExerciseListItem;
 export const mapRecommendedExerciseResponse = (
   data: any
 ): RecommendedExerciseModel[] => {
-  if (!Array.isArray(data)) return [];
+  const items = Array.isArray(data) ? data : data?.items;
+  if (!Array.isArray(items)) return [];
 
-  return data.map((item) => ({
+  return items.map((item) => ({
     id: item?.id ?? "",
     title: item?.title ?? "",
     difficultyLevel: item?.difficultyLevel ?? "easy",

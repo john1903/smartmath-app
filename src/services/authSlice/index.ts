@@ -1,13 +1,16 @@
 import {
   confirmSignUp as cognitoConfirmSignUp,
+  getCurrentUser,
   resendSignUpCode as cognitoResendSignUpCode,
   signIn as cognitoSignIn,
   signUp as cognitoSignUp,
+  updatePassword as cognitoUpdatePassword,
 } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
 
 import { uploadsEndPoint } from "../../config/endPoints";
 import {
+  ChangePasswordPayload,
   ConfirmSignUpPayload,
   ConfirmSignUpResponse,
   LoginPayload,
@@ -35,6 +38,25 @@ const cognitoError = (err: any, fallbackName: string) => ({
     error: err?.name ?? fallbackName,
   },
 });
+
+// Shared Cognito error-code → message mapping, used by every mutation's
+// onQueryStarted catch block below so fixing a message doesn't require
+// hand-editing several near-identical if/else chains in sync.
+const COGNITO_ERROR_MESSAGE_KEYS: Record<string, string> = {
+  UsernameExistsException: "requestMessages.email_already_use",
+  InvalidPasswordException: "requestMessages.invalid_request_data",
+  InvalidParameterException: "requestMessages.invalid_request_data",
+  CodeMismatchException: "requestMessages.invalid_confirmation_code",
+  ExpiredCodeException: "requestMessages.invalid_confirmation_code",
+  NotAuthorizedException: "requestMessages.invalid_credentials",
+};
+
+const showCognitoErrorToast = (code: string | undefined): void => {
+  const key =
+    (code && COGNITO_ERROR_MESSAGE_KEYS[code]) ||
+    "requestMessages.something_went_wrong";
+  showErrorToast(i18n.t("sorry"), i18n.t(key));
+};
 
 export const AuthApi = api.injectEndpoints({
   endpoints: (builder) => ({
@@ -70,8 +92,19 @@ export const AuthApi = api.injectEndpoints({
             try {
               await cognitoResendSignUpCode({ username: data.email });
               return { data: { isSignUpComplete: false } };
-            } catch {
-              // fall through
+            } catch (resendErr: any) {
+              // A transient failure here (rate limiting, network) has
+              // nothing to do with the email being taken — surface it as
+              // its own error instead of the misleading "email already in
+              // use". Any other resend failure means the account really is
+              // already confirmed, so fall through to that error below.
+              if (
+                resendErr?.name === "LimitExceededException" ||
+                resendErr?.name === "TooManyRequestsException" ||
+                resendErr?.name === "NetworkError"
+              ) {
+                return cognitoError(resendErr, "ResendSignUpCodeError");
+              }
             }
           }
 
@@ -80,36 +113,28 @@ export const AuthApi = api.injectEndpoints({
       },
       async onQueryStarted(args, { dispatch, queryFulfilled }) {
         try {
-          await queryFulfilled;
+          const { data: result } = await queryFulfilled;
 
           const { navigation, data } = args;
 
           dispatch(setLoading(false));
 
-          navigation.navigate("ConfirmSignUp", { email: data.email });
+          if (result.isSignUpComplete) {
+            // The pool confirmed the account without needing a code (e.g.
+            // an auto-confirm pre-signup trigger) — there's no code screen
+            // to send them to.
+            showSuccessToast(
+              i18n.t("congratulations"),
+              i18n.t("requestMessages.user_created_successfully")
+            );
+            navigation.navigate("SignIn");
+          } else {
+            navigation.navigate("ConfirmSignUp", { email: data.email });
+          }
         } catch (e: any) {
           dispatch(setLoading(false));
 
-          const code = e?.error?.error;
-          if (code === "UsernameExistsException") {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.email_already_use")
-            );
-          } else if (
-            code === "InvalidPasswordException" ||
-            code === "InvalidParameterException"
-          ) {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.invalid_request_data")
-            );
-          } else {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.something_went_wrong")
-            );
-          }
+          showCognitoErrorToast(e?.error?.error);
         }
       },
     }),
@@ -144,18 +169,7 @@ export const AuthApi = api.injectEndpoints({
           } catch (e: any) {
             dispatch(setLoading(false));
 
-            const code = e?.error?.error;
-            if (code === "CodeMismatchException" || code === "ExpiredCodeException") {
-              showErrorToast(
-                i18n.t("sorry"),
-                i18n.t("requestMessages.invalid_confirmation_code")
-              );
-            } else {
-              showErrorToast(
-                i18n.t("sorry"),
-                i18n.t("requestMessages.something_went_wrong")
-              );
-            }
+            showCognitoErrorToast(e?.error?.error);
           }
         },
       }
@@ -178,10 +192,7 @@ export const AuthApi = api.injectEndpoints({
             i18n.t("requestMessages.code_resent_successfully")
           );
         } catch (e: any) {
-          showErrorToast(
-            i18n.t("sorry"),
-            i18n.t("requestMessages.something_went_wrong")
-          );
+          showCognitoErrorToast(e?.error?.error);
         } finally {
           dispatch(setLoading(false));
         }
@@ -212,13 +223,27 @@ export const AuthApi = api.injectEndpoints({
           // RootNavigator listens to — no token to hand back to Redux.
           return { data: null };
         } catch (err: any) {
-          // The session was actually still valid (e.g. a network blip made
-          // RootNavigator think it had signed out). Nothing to re-sign-in
-          // for — just resync RootNavigator's state via the same Hub event
-          // a real sign-in would dispatch.
+          // Amplify throws this before ever checking the password, so it
+          // must not be treated as a free success — only resync state (and
+          // skip the credential check) when the already-active session
+          // really is for the account they just tried to sign in as.
+          // Otherwise this would let someone "sign in" with a wrong
+          // password just because a different account was still active.
           if (err?.name === "UserAlreadyAuthenticatedException") {
-            Hub.dispatch("auth", { event: "signedIn" });
-            return { data: null };
+            try {
+              const currentUser = await getCurrentUser();
+              if (
+                currentUser.username.toLowerCase() ===
+                data.username.toLowerCase()
+              ) {
+                Hub.dispatch("auth", { event: "signedIn" });
+                return { data: null };
+              }
+            } catch (currentUserErr: any) {
+              return cognitoError(currentUserErr, "SignInError");
+            }
+
+            return cognitoError(err, "SignInError");
           }
 
           return cognitoError(err, "SignInError");
@@ -237,15 +262,7 @@ export const AuthApi = api.injectEndpoints({
           dispatch(setLoading(false));
 
           const code = e?.error?.error;
-          if (code === "NotAuthorizedException") {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.invalid_credentials")
-            );
-          } else if (
-            code === "UserNotConfirmedException" ||
-            code === "CONFIRM_SIGN_UP"
-          ) {
+          if (code === "UserNotConfirmedException" || code === "CONFIRM_SIGN_UP") {
             showErrorToast(
               i18n.t("sorry"),
               i18n.t("requestMessages.user_not_confirmed")
@@ -254,11 +271,41 @@ export const AuthApi = api.injectEndpoints({
               email: args.data.username,
             });
           } else {
-            showErrorToast(
-              i18n.t("sorry"),
-              i18n.t("requestMessages.something_went_wrong")
-            );
+            showCognitoErrorToast(code);
           }
+        }
+      },
+    }),
+
+    changePassword: builder.mutation<null, ChangePasswordPayload>({
+      queryFn: async ({ data }) => {
+        try {
+          // Password change goes straight through Cognito, not /users/me —
+          // email/password are managed by the User pool, not the API.
+          await cognitoUpdatePassword({
+            oldPassword: data.currentPassword,
+            newPassword: data.newPassword,
+          });
+          return { data: null };
+        } catch (err: any) {
+          return cognitoError(err, "ChangePasswordError");
+        }
+      },
+      async onQueryStarted(args, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+
+          dispatch(setLoading(false));
+          showSuccessToast(
+            i18n.t("congratulations"),
+            i18n.t("requestMessages.user_update_successfully")
+          );
+
+          args.navigation?.goBack();
+        } catch (e: any) {
+          dispatch(setLoading(false));
+
+          showCognitoErrorToast(e?.error?.error);
         }
       },
     }),
@@ -368,6 +415,7 @@ export const {
   useConfirmSignUpMutation,
   useResendSignUpCodeMutation,
   useLoginUserMutation,
+  useChangePasswordMutation,
   useUpdateUserMutation,
   useUpdateFileMutation,
   useDeleteFileMutation,

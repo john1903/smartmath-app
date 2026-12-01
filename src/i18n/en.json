@@ -130,6 +130,7 @@
     "item": "Report No. {{id}}"
   },
   "retry": "Retry",
+  "errorPersistedMessage": "Still not fixed. Try logging out.",
   "currentPassword": "Current Password",
   "newPassword": "New Password",
   "rePassword": "Repeat Password",
@@ -210,6 +211,7 @@
   "info": "Info",
   "applyDate": "Apply Date",
   "limitExceeded": "Limit Exceeded",
+  "couldNotLoadTokenUsage": "Couldn't load your token usage",
   "pleaseSelectPlan": "Please select any plan",
   "successFullyPurchasedToken": "Successfully purchased Token",
   "yourPurchases": "Your Purchases",

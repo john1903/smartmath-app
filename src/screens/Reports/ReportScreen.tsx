@@ -35,7 +35,6 @@ import {
 } from "../../services/reportSlice";
 import { useLazyGetPromptsQuery } from "../../services/prompts";
 import { setLoading } from "../../store/loading";
-import { setAllReports } from "../../store/reports";
 import {
   showErrorToast,
   showInfoToast,
@@ -101,19 +100,14 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
     return `${dd}-${mm}-${yyyy}`;
   };
 
-  const fetchReports = async (
-    nextCursor?: string,
-    isRefreshing = false
-  ) => {
+  const fetchReports = async (nextCursor?: string) => {
     try {
+      // getAllReports's own onQueryStarted already merges the result into
+      // `reports.allReports` (append when given a cursor, replace
+      // otherwise) — reading it back here instead of merging it a second
+      // time ourselves avoids two independent, divergeable merges racing
+      // on the same response.
       const res = await getAllReports({ cursor: nextCursor, limit: 20 }).unwrap();
-      const items: Report[] = res?.items || [];
-
-      if (isRefreshing || !nextCursor) {
-        dispatch(setAllReports(items));
-      } else {
-        dispatch(setAllReports([...allReports, ...items]));
-      }
 
       setCursor(res?.nextCursor);
       setHasMore(!!res?.nextCursor);
@@ -156,8 +150,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
       await generateReport({ data: payload });
       setFromDate(null);
       setToDate(null);
-      await fetchReports(undefined, true);
-      await fetchTokens();
+      await Promise.all([fetchReports(undefined), fetchTokens()]);
       showSuccessToast(t("generationStarted"));
     } catch (err) {
       console.error("Error generating report:", err);
@@ -185,8 +178,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
     useCallback(() => {
       (async () => {
         dispatch(setLoading(true));
-        await fetchReports(undefined, true);
-        await fetchTokens();
+        await Promise.all([fetchReports(undefined), fetchTokens()]);
         dispatch(setLoading(false));
       })();
     }, [])
@@ -194,15 +186,14 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await fetchReports(undefined, true);
-    await fetchTokens();
+    await Promise.all([fetchReports(undefined), fetchTokens()]);
     setRefreshing(false);
   }, []);
 
   const loadMore = async () => {
     if (isLoadingMore || !hasMore) return;
     setIsLoadingMore(true);
-    await fetchReports(cursor, false);
+    await fetchReports(cursor);
     setIsLoadingMore(false);
   };
 

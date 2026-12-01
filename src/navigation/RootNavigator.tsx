@@ -19,6 +19,19 @@ export type RootStackParamList = {
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
+// Cognito error names that mean the session is genuinely gone (revoked/
+// expired refresh token, deleted user) — anything else (a plain network
+// failure, or some other wrapped/unrecognized error) only means we
+// couldn't *verify* the session, not that it's actually invalid. Defaulting
+// to "stay signed in" for the unrecognized case is the safer failure mode:
+// matching against a single known-transient name (the previous approach)
+// means any error this doesn't specifically recognize forces a false
+// sign-out instead of the other way around.
+const SESSION_INVALID_ERROR_NAMES = new Set([
+  "NotAuthorizedException",
+  "UserNotFoundException",
+]);
+
 const RootNavigator: FC = () => {
   const dispatch = useDispatch();
   // Persisted via redux-persist, so this survives a cold start and lets us
@@ -43,12 +56,13 @@ const RootNavigator: FC = () => {
       } catch (err: any) {
         console.log("Session restore error:", err);
 
-        // A network error only means we couldn't *refresh* the token —
-        // Amplify keeps the stored tokens in this case. Treating it as
-        // signed-out here would bounce a signed-in user to the Auth stack,
-        // and signIn would then throw UserAlreadyAuthenticatedException.
-        // Fall back to the last known (persisted) state instead.
-        if (err?.name !== "NetworkError") {
+        // Only force sign-out for errors that positively mean the session
+        // is invalid. Anything else (network error, or some other
+        // unrecognized failure) falls back to the last known (persisted)
+        // state instead — treating it as signed-out would bounce a
+        // signed-in user to the Auth stack, and signIn would then throw
+        // UserAlreadyAuthenticatedException.
+        if (SESSION_INVALID_ERROR_NAMES.has(err?.name)) {
           updateSignedIn(false);
         }
       } finally {

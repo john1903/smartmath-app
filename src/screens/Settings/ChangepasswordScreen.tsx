@@ -17,12 +17,12 @@ import FONTS from "../../theme/fonts";
 import CustomButton from "../../components/CustomButton";
 import { setLoading } from "../../store/loading";
 import { useDispatch } from "react-redux";
-import { updatePassword } from "aws-amplify/auth";
-import { showErrorToast, showSuccessToast } from "../../utils/toast";
+import { useChangePasswordMutation } from "../../services/authSlice";
 
 const ChangepasswordScreen = ({ navigation }: any) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
+  const [changePassword] = useChangePasswordMutation();
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -61,25 +61,10 @@ const ChangepasswordScreen = ({ navigation }: any) => {
     if (validate()) {
       dispatch(setLoading(true));
 
-      try {
-        // Password change goes straight through Cognito, not /users/me —
-        // email/password are managed by the User pool, not the API.
-        await updatePassword({
-          oldPassword: currentPassword,
-          newPassword,
-        });
-        showSuccessToast(t("congratulations"), t("requestMessages.user_update_successfully"));
-        navigation.goBack();
-      } catch (err: any) {
-        console.log("Update failed", JSON.stringify(err));
-        if (err?.name === "NotAuthorizedException") {
-          showErrorToast(t("sorry"), t("requestMessages.invalid_credentials"));
-        } else {
-          showErrorToast(t("sorry"), t("requestMessages.something_went_wrong"));
-        }
-      } finally {
-        dispatch(setLoading(false));
-      }
+      await changePassword({
+        data: { currentPassword, newPassword },
+        navigation,
+      });
     }
   };
 

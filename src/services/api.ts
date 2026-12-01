@@ -10,6 +10,21 @@ import { fetchAuthSession } from "aws-amplify/auth";
 import { BASE_URL } from "../config";
 import { logoutUser } from "../utils/logout";
 
+// Amplify resolves this from cached storage (only hitting the network when
+// the access token is near expiry), but a burst of requests fired in the
+// same tick (e.g. a screen's several onFocus queries) would otherwise each
+// kick off their own independent call. Share one in-flight promise across
+// that burst instead.
+let authSessionPromise: ReturnType<typeof fetchAuthSession> | null = null;
+const getAuthSession = () => {
+  if (!authSessionPromise) {
+    authSessionPromise = fetchAuthSession().finally(() => {
+      authSessionPromise = null;
+    });
+  }
+  return authSessionPromise;
+};
+
 // Base query
 const baseQuery = fetchBaseQuery({
   baseUrl: BASE_URL,
@@ -24,11 +39,20 @@ const baseQuery = fetchBaseQuery({
     headers.set("Accept-Language", lang);
 
     // Amplify auto-refreshes the access token here if it's near expiry, so
-    // this is always a valid token — no manual refresh dance needed.
-    const session = await fetchAuthSession();
-    const token = session.tokens?.accessToken?.toString();
-    if (token) {
-      headers.set("Authorization", `Bearer ${token}`);
+    // this is always a valid token — no manual refresh dance needed. If the
+    // session is genuinely gone (revoked refresh token, signed out
+    // elsewhere), this throws instead of resolving — fall through without
+    // an Authorization header so the backend's own 401 drives the existing
+    // auto-logout path in baseQueryWithInterceptor below, instead of every
+    // subsequent call failing with an unrelated, unhandled rejection.
+    try {
+      const session = await getAuthSession();
+      const token = session.tokens?.accessToken?.toString();
+      if (token) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+    } catch (err) {
+      console.log("fetchAuthSession error", err);
     }
 
     headers.set("Accept", "application/json");

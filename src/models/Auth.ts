@@ -48,6 +48,17 @@ export interface ResendSignUpCodePayload {
   email: string;
 }
 
+// change password — goes straight through Cognito, not /users/me.
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordPayload {
+  data: ChangePasswordRequest;
+  navigation?: any;
+}
+
 // update user — JSON Merge Patch against /users/me. Email/password are
 // Cognito-managed and can't be changed here; pass avatarId: null to clear it.
 export interface UpdateUserRequest {

@@ -131,6 +131,7 @@
     "item": "Raport Nr {{id}}"
   },
   "retry": "Spróbuj ponownie",
+  "errorPersistedMessage": "Nadal nie działa. Spróbuj się wylogować.",
   "currentPassword": "Obecne hasło",
   "newPassword": "Nowe hasło",
   "rePassword": "Powtórz hasło",
@@ -211,6 +212,7 @@
   "info": "Informacja",
   "applyDate": "Zastosuj",
   "limitExceeded": "Przekroczono limit",
+  "couldNotLoadTokenUsage": "Nie udało się wczytać zużycia tokenów",
   "pleaseSelectPlan": "Proszę wybrać plan",
   "successFullyPurchasedToken": "Tokeny zostały pomyślnie zakupione",
   "yourPurchases": "Twoje zakupy",

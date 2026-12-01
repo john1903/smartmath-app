@@ -20,6 +20,7 @@ import TokenIcon from "../../../assets/svgs/TokenIcon.svg";
 import { useLazyGetPromptsQuery } from "../../services/prompts";
 import TokenTileGrid from "../../components/TokenTileGrid";
 import CustomButton from "../../components/CustomButton";
+import EmptyState from "../../components/EmptyState";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import { useFocusEffect } from "@react-navigation/native";
 import { setLoading } from "../../store/loading";
@@ -59,6 +60,7 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
   const [data, setData] = useState<PromptUsageResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   const [selectedPlan, setSelectedPlan] = useState<TokenPlan | null>(null);
 
@@ -72,11 +74,13 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
       try {
         if (showGlobalLoader) dispatch(setLoading(true));
         setIsLoading(true);
+        setHasError(false);
 
         const res = await getPrompts().unwrap();
         setData(res);
       } catch (err) {
         console.log("fetch prompts error", err);
+        setHasError(true);
       } finally {
         setIsLoading(false);
         if (showGlobalLoader) dispatch(setLoading(false));
@@ -138,6 +142,8 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
 
           {isLoading ? (
             <ActivityIndicator size="small" color={COLORS.primary} />
+          ) : hasError ? (
+            <EmptyState message={t("couldNotLoadTokenUsage")} />
           ) : (
             <>
               <View style={styles.infoRow}>
