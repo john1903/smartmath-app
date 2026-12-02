@@ -79,13 +79,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: "portrait",
   icon: "./assets/icon.png",
   userInterfaceStyle: "automatic",
-  newArchEnabled: true,
   assetBundlePatterns: ["**/*"],
-  splash: {
-    image: "./assets/splash-icon.png",
-    resizeMode: "contain",
-    backgroundColor: "#ffffff",
-  },
   ios: {
     bundleIdentifier: "pl.smartmath.app",
     supportsTablet: true,
@@ -105,12 +99,25 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       backgroundColor: "#ffffff",
     },
     permissions: ["CAMERA", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"],
-    edgeToEdgeEnabled: true,
   },
   web: {
     favicon: "./assets/favicon.png",
   },
-  plugins: ["expo-font", "expo-asset", "expo-localization"],
+  plugins: [
+    "expo-font",
+    "expo-asset",
+    "expo-localization",
+    "expo-status-bar",
+    "@react-native-community/datetimepicker",
+    [
+      "expo-splash-screen",
+      {
+        image: "./assets/splash-icon.png",
+        resizeMode: "contain",
+        backgroundColor: "#ffffff",
+      },
+    ],
+  ],
   extra: {
     API_URL: process.env.API_URL,
     COGNITO_USER_POOL_ID: process.env.COGNITO_USER_POOL_ID,

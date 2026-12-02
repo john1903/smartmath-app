@@ -55,7 +55,7 @@ const AnimatedInput: React.FC<AnimatedInputProps> = ({
     return COLORS.secondary;
   };
 
-  const labelStyle: Animated.WithAnimatedObject<TextStyle> = {
+  const labelStyle: Animated.WithAnimatedValue<TextStyle> = {
     position: "absolute",
     left: 18,
     top: animatedIsFocused.interpolate({

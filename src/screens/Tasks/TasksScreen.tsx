@@ -230,7 +230,7 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
             />
           }
           ListEmptyComponent={
-            !isFetching ? <EmptyState message={t("tasks.noData")} /> : null
+            !isFetching ? <EmptyState message={t("tasks.noData")} /> : undefined
           }
         />
       </View>

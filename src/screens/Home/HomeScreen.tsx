@@ -155,7 +155,10 @@ const HomeScreen: React.FC<HomeScreenProps> = ({ navigation }) => {
         })
         .catch((err: any) => console.log("User detail error:", err));
 
-      getAllRecommendedExercise().unwrap();
+      // Fire-and-forget — the endpoint's own onQueryStarted handles the
+      // result/error. Unwrapping here would create a second promise that
+      // rejects on failure with nothing to catch it.
+      getAllRecommendedExercise();
     }, [dispatch, triggerUserDetail, getAllRecommendedExercise])
   );
 

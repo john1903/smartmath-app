@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Dimensions,
-  ViewStyle,
-  TextStyle,
-} from "react-native";
+import { View, Text, StyleSheet, Dimensions } from "react-native";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 
@@ -192,20 +185,7 @@ const MultipleChoice: React.FC<MultipleChoiceProps> = ({
 
 export default MultipleChoice;
 
-interface Style {
-  carouselContainer: ViewStyle;
-  question: TextStyle;
-  btnStyle: ViewStyle;
-  submitBtn: ViewStyle;
-  submitBtnDisabled: ViewStyle;
-  submitText: TextStyle;
-  submitTextDisabled: TextStyle;
-  buttons: ViewStyle;
-  retryBtn: ViewStyle;
-  retryText: TextStyle;
-}
-
-const styles = StyleSheet.create<Style>({
+const styles = StyleSheet.create({
   carouselContainer: {
     marginBottom: 16,
   },

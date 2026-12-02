@@ -155,16 +155,19 @@ const TokensScreen: React.FC<TokensScreenProps> = ({ navigation }) => {
                 </Text>
               </View>
 
-              <Progress.Bar
-                progress={progress}
-                width={null}
-                height={12}
-                borderRadius={10}
-                color={limitExceeded ? COLORS.danger : COLORS.primary}
-                unfilledColor={COLORS.D9Gray}
-                borderWidth={0}
-                style={{ marginVertical: 10 }}
-              />
+              {/* react-native-progress's bundled types don't recognize
+                  `style` against this RN version — wrap instead. */}
+              <View style={{ marginVertical: 10 }}>
+                <Progress.Bar
+                  progress={progress}
+                  width={null}
+                  height={12}
+                  borderRadius={10}
+                  color={limitExceeded ? COLORS.danger : COLORS.primary}
+                  unfilledColor={COLORS.D9Gray}
+                  borderWidth={0}
+                />
+              </View>
 
               {limitExceeded && (
                 <Text style={styles.limitText}>{t("limitExceeded")}</Text>

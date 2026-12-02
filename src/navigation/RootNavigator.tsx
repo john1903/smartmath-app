@@ -86,10 +86,7 @@ const RootNavigator: FC = () => {
 
   return (
     <>
-      <StatusBar
-        style={Platform.OS === "ios" ? "dark" : "light"}
-        backgroundColor={COLORS.primary}
-      />
+      <StatusBar style={Platform.OS === "ios" ? "dark" : "light"} />
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!isSignedIn ? (
           <Stack.Screen name="Auth" component={AuthStack} />
