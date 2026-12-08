@@ -16,6 +16,7 @@ import type { RootState } from "../../store";
 import { setLoading } from "../../store/loading";
 import { setAllExercise } from "../../store/tasks";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
+import { buildQueryString, mergeCursorPage } from "../../utils/pagination";
 import { api, formHeader } from "../api";
 
 export const TasksApi = api.injectEndpoints({
@@ -41,16 +42,15 @@ export const TasksApi = api.injectEndpoints({
         exerciseType,
         categoryId,
       }) => {
-        let params = `?limit=${limit}`;
-
-        if (cursor) params += `&cursor=${encodeURIComponent(cursor)}`;
-        if (query) params += `&query=${encodeURIComponent(query)}`;
-        if (feedbackStatus && feedbackStatus !== "all")
-          params += `&feedbackStatus=${feedbackStatus}`;
-        if (difficultyLevel) params += `&difficultyLevel=${difficultyLevel}`;
-        if (exerciseType) params += `&exerciseType=${exerciseType}`;
-        if (categoryId)
-          params += `&categoryId=${encodeURIComponent(categoryId)}`;
+        const params = buildQueryString({
+          limit,
+          cursor,
+          query,
+          feedbackStatus: feedbackStatus === "all" ? undefined : feedbackStatus,
+          difficultyLevel,
+          exerciseType,
+          categoryId,
+        });
 
         return {
           url: `${ExerciseEndPoint}${params}`,
@@ -64,8 +64,7 @@ export const TasksApi = api.injectEndpoints({
           const currentData =
             (getState() as RootState)?.tasks?.allExercise || [];
 
-          if (arg.cursor) dispatch(setAllExercise([...currentData, ...newData]));
-          else dispatch(setAllExercise(newData));
+          dispatch(setAllExercise(mergeCursorPage(arg.cursor, currentData, newData)));
 
           dispatch(setLoading(false));
         } catch (error) {
@@ -131,9 +130,7 @@ export const TasksApi = api.injectEndpoints({
       { from?: string; to?: string }
     >({
       query: (payload) => {
-        let params = "";
-        if (payload.from) params += `${params ? "&" : "?"}from=${payload.from}`;
-        if (payload.to) params += `${params ? "&" : "?"}to=${payload.to}`;
+        const params = buildQueryString({ from: payload.from, to: payload.to });
 
         return {
           url: `${userExerciseStatusEndPoint}${params}`,

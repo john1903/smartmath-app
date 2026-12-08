@@ -281,7 +281,7 @@ const ProfileImagePicker: React.FC<ProfileImagePickerProps> = ({
       onImagePicked?.(compressedUri);
 
       const formData = new FormData();
-      formData.append("category", "user");
+      formData.append("kind", "user");
       formData.append("file", {
         uri: compressedUri,
         name: "profile.jpg",

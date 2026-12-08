@@ -147,7 +147,7 @@ const ReportScreen: React.FC<ReportScreenProps> = ({ navigation }) => {
 
     try {
       dispatch(setLoading(true));
-      await generateReport({ data: payload });
+      await generateReport({ data: payload }).unwrap();
       setFromDate(null);
       setToDate(null);
       await Promise.all([fetchReports(undefined), fetchTokens()]);

@@ -151,7 +151,6 @@ const TasksScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
     setActiveStatus(statusKey);
     setCursor(undefined);
     setHasMore(true);
-    fetchExercises(undefined, false, filters, statusKey);
   };
 
   const handleSearchChange = useCallback((text: string) => {

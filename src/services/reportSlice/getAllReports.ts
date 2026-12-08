@@ -3,13 +3,13 @@ import { ReportResponse } from "../../models/Report";
 import { ApiBuilder } from "../api";
 import { setLoading } from "../../store/loading";
 import { setAllReports } from "../../store/reports";
+import { buildQueryString, mergeCursorPage } from "../../utils/pagination";
 
 export default (build: ApiBuilder) =>
   build.query<ReportResponse, { cursor?: string; limit?: number } | void>({
     query: (params: { cursor?: string; limit?: number } = {}) => {
       const { cursor, limit = 20 } = params;
-      let url = `${GetReportEndPoint}?limit=${limit}`;
-      if (cursor) url += `&cursor=${encodeURIComponent(cursor)}`;
+      const url = `${GetReportEndPoint}${buildQueryString({ limit, cursor })}`;
 
       return {
         url,
@@ -29,11 +29,7 @@ export default (build: ApiBuilder) =>
         const newData = res?.data?.items || [];
         const currentData = getState()?.reports?.allReports || [];
 
-        if (arg?.cursor) {
-          dispatch(setAllReports([...currentData, ...newData]));
-        } else {
-          dispatch(setAllReports(newData));
-        }
+        dispatch(setAllReports(mergeCursorPage(arg?.cursor, currentData, newData)));
       } catch (e: any) {
         console.log(" reports fetch error", e);
       } finally {

@@ -366,7 +366,7 @@ const OpenEnded: React.FC<OpenEndedProps> = ({
       }
 
       const formData = new FormData();
-      formData.append("category", "answer");
+      formData.append("kind", "answer");
       formData.append("file", {
         uri: Platform.OS === "ios" ? file.uri.replace("file://", "") : file.uri,
         name: file.fileName || file.name || "upload.jpg",
